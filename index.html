@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Junk Drawer — prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#1E2B2F; --panel:#2A3A3F; --line:#3B5056; --ink:#F4F1EA; --mute:#A9B8BB;
+  --accent:#F26B2A; --accent-ink:#FF8A4C; --dark:#1B1B1B;
+  --wood:#7A4E33; --floor:#4F3121; --tray:#D8BF98; --comp:#C4A679; --comp-ink:#2A1D12;
+  --s:1;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+[hidden]{display:none !important}
+.display{font-family:'Bricolage Grotesque',Inter,sans-serif;font-weight:800;letter-spacing:-0.02em}
+.btn{height:56px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;font-size:16px;padding:0 22px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.btn:hover{border-color:#557178}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--dark);font-weight:700;font-size:17px}
+.btn.primary:hover{background:#FF7A3D;border-color:#FF7A3D}
+.btn:focus-visible,.comp:focus-visible,.bin:focus-visible,.it:focus-visible,.icon-btn:focus-visible{outline:3px solid var(--accent-ink);outline-offset:3px}
+.eyebrow{font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink)}
+
+/* ---------- Title ---------- */
+#title{min-height:100dvh;display:flex;align-items:center;justify-content:center;gap:72px;padding:48px 64px;flex-wrap:wrap}
+.title-copy{width:min(500px,100%);display:flex;flex-direction:column;gap:26px}
+.title-copy h1{margin:0;font-size:clamp(64px,10vw,104px);line-height:.92}
+.title-copy p{margin:0;font-size:19px;line-height:1.5;color:#C9D3D5;max-width:420px}
+.title-actions{display:flex;flex-direction:column;gap:12px;width:min(340px,100%)}
+.title-actions .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.title-actions .primary{justify-content:space-between}
+.meta{font-size:14px;color:var(--mute)}
+.cabinet{position:relative;width:min(520px,100%);height:520px}
+.cabinet .box{position:absolute;left:0;right:0;top:150px;bottom:0;border-radius:12px;background:#31464C;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.cabinet .inside{position:absolute;left:34px;right:34px;top:40px;height:180px;border-radius:8px 8px 0 0;background:var(--floor);box-shadow:inset 0 14px 24px rgba(0,0,0,.5);overflow:hidden}
+.cabinet .inside svg{position:absolute}
+.cabinet .front{position:absolute;left:18px;right:18px;top:210px;height:120px;border-radius:10px;background:#8A5A3B;box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 -6px 0 #6E4630;display:flex;align-items:center;justify-content:center}
+.pull{width:140px;height:18px;border-radius:9px;background:#C9CED1;box-shadow:0 4px 0 #8C9396}
+.cabinet .lower{position:absolute;left:18px;right:18px;height:84px;border-radius:10px;background:#3B5258;display:flex;align-items:center;justify-content:center}
+.cabinet .lower div{width:140px;height:14px;border-radius:7px;background:#5E767C}
+
+/* ---------- Game ---------- */
+#game{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.hud{min-height:72px;padding:10px 24px;display:flex;align-items:center;gap:22px;border-bottom:1px solid #2E3F44;flex-wrap:wrap}
+.hud .brand{display:flex;flex-direction:column;gap:2px;min-width:170px}
+.hud .brand b{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:21px}
+.hud .brand span{font-size:13px;color:var(--mute)}
+.prog{flex:1;min-width:180px;display:flex;flex-direction:column;gap:7px}
+.prog .lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.prog .lbl strong{color:var(--ink)}
+.bar{height:10px;border-radius:5px;background:#33454A;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:5px;transition:width .3s}
+.stat{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.stat .big{font-size:22px;font-weight:700}
+.pill{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--panel);font-size:14px;font-weight:600}
+.pill .x{color:var(--accent-ink)}
+.pill.bump{animation:bump .3s}
+@keyframes bump{50%{transform:scale(1.15)}}
+.icon-btn{width:44px;height:44px;border-radius:12px;background:var(--panel);border:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.hint-btn{height:44px;border-radius:12px;background:var(--panel);border:0;padding:0 14px;cursor:pointer;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+
+.play{flex:1;display:flex;gap:22px;padding:22px 24px 24px;min-height:0}
+.drawer{flex:1;border-radius:10px;background:var(--wood);padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.45);min-height:0;display:flex}
+.floor{position:relative;flex:1;border-radius:4px;background:repeating-linear-gradient(90deg,#4F3121 0 46px,#4A2D1E 46px 48px);box-shadow:inset 0 10px 24px rgba(0,0,0,.55),inset 0 0 0 2px #3F2618}
+.drawer.shut{animation:shut .6s ease-in forwards}
+@keyframes shut{to{transform:scaleY(.04);opacity:.4}}
+.it{position:absolute;background:none;border:0;padding:0;margin:0;cursor:grab;touch-action:none;line-height:0;border-radius:6px;transform-origin:50% 50%}
+.it svg{display:block;width:calc(var(--w) * var(--s) * 1px);height:auto;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35));pointer-events:none}
+.it.dragging{z-index:1000 !important;cursor:grabbing}
+.it.dragging svg{filter:drop-shadow(0 16px 14px rgba(0,0,0,.55))}
+.it.returning{transition:transform .25s ease-out}
+.it.selected{outline:3px solid var(--accent-ink);outline-offset:4px}
+.it.gone{animation:pop .18s forwards}
+@keyframes pop{to{transform:scale(.3);opacity:0}}
+
+.side{width:440px;display:flex;flex-direction:column;gap:14px;min-height:0}
+.tray{flex:1;border-radius:10px;background:var(--tray);padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.45);min-height:0}
+.comp{position:relative;border:0;border-radius:6px;background:var(--comp);box-shadow:inset 0 4px 10px rgba(60,35,15,.35);padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;cursor:pointer;color:var(--comp-ink);min-height:0;overflow:hidden}
+.stash{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;overflow:hidden;flex:1;min-height:0}
+.stash svg{height:20px;width:auto;max-width:44px}
+.lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.lab .nm{font-weight:700;font-size:15px}
+.lab .ct{font-size:13px;font-weight:600}
+.comp.hover,.bin.hover{outline:3px dashed var(--accent);outline-offset:-3px}
+.comp.hover{background:#CDAF82}
+body.armed .comp,body.armed .bin{box-shadow:inset 0 0 0 2px rgba(242,107,42,.55)}
+.comp.hinted,.bin.hinted{animation:glow 1.6s}
+@keyframes glow{0%,100%{box-shadow:none}30%,70%{box-shadow:inset 0 0 0 4px var(--accent),0 0 0 4px rgba(242,107,42,.35)}}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.comp.bad,.bin.bad{outline:3px solid #E5484D;outline-offset:-3px}
+.bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bin{position:relative;height:88px;border-radius:10px;background:var(--panel);border:2px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 16px;text-align:left;cursor:pointer}
+.bin .t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bin .t b{font-size:16px}
+.bin .t span{font-size:13px;color:var(--mute)}
+.bin .stash{position:absolute;right:10px;top:10px;flex:none;gap:3px}
+.bin .stash svg{height:16px;max-width:30px}
+.pts{position:absolute;left:50%;top:40%;transform:translate(-50%,0);font-weight:800;font-size:18px;color:var(--dark);background:var(--accent);padding:2px 8px;border-radius:999px;pointer-events:none;animation:rise .8s forwards}
+@keyframes rise{to{transform:translate(-50%,-36px);opacity:0}}
+
+.floor.dim{background:#1A100A}
+.floor.dim .it{filter:brightness(.16) saturate(0)}
+.floor.dim .it.selected,.floor.dim .it.dragging{filter:none}
+.it.dropin{animation:dropin .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes dropin{from{translate:0 -120px}}
+.perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+.perk{border:2px solid var(--line);background:var(--panel);border-radius:14px;padding:16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:130px}
+.perk:hover,.perk:focus-visible{border-color:var(--accent);outline:none}
+.perk .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.perk.curse .k{color:var(--accent-ink)}
+.perk b{font-size:17px}
+.perk span.d{font-size:14px;color:#C9D3D5}
+@media (max-width:640px){.perks{grid-template-columns:1fr}.perk{min-height:0}}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:var(--dark);font-weight:600;font-size:15px;padding:12px 18px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transition:.2s;pointer-events:none;z-index:2000;max-width:calc(100vw - 32px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+.modal{position:fixed;inset:0;background:rgba(10,16,18,.72);display:flex;align-items:center;justify-content:center;z-index:3000;padding:20px}
+.sheet{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:28px;width:min(520px,100%);display:flex;flex-direction:column;gap:18px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.sheet h2{margin:0;font-size:34px}
+.sheet ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;line-height:1.45;color:#D5DDDF}
+.sheet .acts{display:flex;gap:12px;flex-wrap:wrap}
+
+/* ---------- Results ---------- */
+#results{min-height:100dvh;display:flex;gap:56px;padding:64px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.res-left{width:min(440px,100%);display:flex;flex-direction:column;gap:28px}
+.closed{position:relative;height:200px}
+.closed .box{position:absolute;inset:34px 0 0 0;border-radius:12px;background:#31464C}
+.closed .front{position:absolute;left:18px;right:18px;top:60px;height:110px;border-radius:10px;background:#8A5A3B;box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 -6px 0 #6E4630;display:flex;align-items:center;justify-content:center}
+.closed .click{position:absolute;right:0;top:0;padding:8px 14px;border-radius:999px;background:var(--accent);color:var(--dark);font-weight:700;font-size:14px;transform:rotate(6deg)}
+.res-left h1{margin:0;font-size:60px;line-height:1}
+.res-left p{margin:0;font-size:18px;line-height:1.5;color:#C9D3D5}
+.res-acts{display:flex;gap:12px;flex-wrap:wrap}
+.res-right{flex:1;min-width:300px;max-width:620px;display:flex;flex-direction:column;gap:18px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tile{border-radius:14px;background:var(--panel);padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.tile span{font-size:13px;color:var(--mute)}
+.tile b{font-size:28px;font-variant-numeric:tabular-nums}
+.card{border-radius:14px;background:var(--panel);padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.card .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.card .hd b{font-size:16px}
+.card .hd span{font-size:13px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.grid i{aspect-ratio:1;border-radius:4px;display:block}
+.grid i.miss{outline:3px solid #E5484D;outline-offset:-3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.finds{display:flex;flex-direction:column;gap:10px}
+.find{display:flex;align-items:center;gap:14px;border-radius:12px;background:var(--panel);padding:13px 18px}
+.find .ic{width:44px;display:flex;justify-content:center}
+.find .ic svg{max-width:44px;max-height:30px;width:auto;height:auto}
+.find .tx{flex:1;font-size:15px;line-height:1.35}
+.find .pt{font-size:14px;font-weight:700;color:var(--accent-ink);white-space:nowrap}
+.find .pt.neg{color:#FF8E8E}
+.find .pt.zero{color:var(--mute);font-weight:500}
+
+@media (max-width:900px){
+  :root{--s:.72}
+  .hud{gap:12px;padding:10px 14px}
+  .hud .brand{min-width:0}
+  .hud .brand b{font-size:18px}
+  .prog{order:10;flex-basis:100%}
+  .play{flex-direction:column;gap:12px;padding:12px 14px 14px}
+  .drawer{padding:10px}
+  .side{width:auto;flex:none;gap:10px}
+  .tray{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;padding:10px;gap:8px;flex:none}
+  .comp{height:74px;padding:7px 9px}
+  .lab .nm{font-size:13px}
+  .stash svg{height:15px;max-width:32px}
+  .bin{height:60px;gap:8px;padding:0 12px}
+  .bin svg.bi{width:22px;height:22px}
+  .bin .t b{font-size:14px}
+  .bin .t span{font-size:12px}
+  #title{padding:32px 22px;gap:40px}
+  .cabinet{height:400px}
+  #results{padding:32px 20px;gap:32px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ TITLE ============ -->
+<section id="title">
+  <div class="title-copy">
+    <span class="eyebrow">A tidy-up puzzle</span>
+    <h1 class="display">Junk<br>Drawer</h1>
+    <p>Everyone has one. Sort the batteries, toss the soy sauce, and decide what's worth keeping before the drawer won't close.</p>
+    <div class="title-actions">
+      <button class="btn primary" id="playDaily"><span id="dailyLabel">Open today's drawer</span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1B1B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <div class="row">
+        <button class="btn" id="playEndless">Endless</button>
+        <button class="btn" id="howBtn">How to play</button>
+      </div>
+    </div>
+    <span class="meta" id="titleMeta"></span>
+  </div>
+  <div class="cabinet" aria-hidden="true">
+    <div class="box"></div>
+    <div class="inside" id="peek"></div>
+    <div class="front"><div class="pull"></div></div>
+    <div class="lower" style="top:352px"><div></div></div>
+    <div class="lower" style="top:448px;height:60px"><div></div></div>
+  </div>
+</section>
+
+<!-- ============ GAME ============ -->
+<section id="game" hidden>
+  <div class="hud">
+    <div class="brand"><b>Junk Drawer</b><span id="drawerName">Drawer</span></div>
+    <div class="prog">
+      <div class="lbl"><span>Sorted <strong id="sortedN">0</strong> of <span id="totalN">0</span></span><span>Drawer closes at 100%</span></div>
+      <div class="bar"><i id="barFill"></i></div>
+    </div>
+    <div class="stat">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A9B8BB" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+      <span class="big" id="clock">0:00</span>
+    </div>
+    <div class="pill" id="comboPill"><span class="x" id="comboX">×1</span><span>combo</span></div>
+    <div class="stat"><span class="big" id="scoreN">0</span><span style="font-size:13px;color:var(--mute)">pts</span></div>
+    <button class="hint-btn" id="hintBtn" title="Shows where something goes. Resets your combo.">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>Hint</button>
+    <button class="icon-btn" id="pauseBtn" aria-label="Pause">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#F4F1EA" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    </button>
+  </div>
+  <div class="play">
+    <div class="drawer" id="drawer"><div class="floor" id="floor" aria-label="The drawer"></div></div>
+    <div class="side">
+      <div class="tray" id="tray"></div>
+      <div class="bins">
+        <button class="bin" data-bin="toss" id="bin-toss">
+          <svg class="bi" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F4F1EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+          <span class="t"><b>Toss it</b><span id="tossCt">0 tossed</span></span>
+        </button>
+        <button class="bin" data-bin="keep" id="bin-keep">
+          <svg class="bi" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF8A4C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>
+          <span class="t"><b>Just in case</b><span id="keepCt">0 of 3 slots</span></span>
+          <span class="stash" id="keepStash"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section id="results" hidden>
+  <div class="res-left">
+    <div class="closed" aria-hidden="true"><div class="box"></div><div class="front"><div class="pull"></div></div><div class="click">Click.</div></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <span class="eyebrow" id="resEyebrow">Drawer closed</span>
+      <h1 class="display" id="resGrade">Tidy-ish</h1>
+      <p id="resLine"></p>
+    </div>
+    <div class="res-acts">
+      <button class="btn primary" id="nextBtn">Next drawer</button>
+      <button class="btn" id="copyBtn">Copy result</button>
+      <button class="btn" id="homeBtn">Title</button>
+    </div>
+  </div>
+  <div class="res-right">
+    <div class="tiles">
+      <div class="tile"><span>Score</span><b id="rScore">0</b></div>
+      <div class="tile"><span>Time</span><b id="rTime">0:00</b></div>
+      <div class="tile"><span>First try</span><b id="rAcc">0/0</b></div>
+      <div class="tile"><span>Best combo</span><b id="rCombo">×1</b></div>
+    </div>
+    <div class="card">
+      <div class="hd"><b>Your drawer, in the order you sorted it</b><span>Red outline = needed a second try</span></div>
+      <div class="grid" id="rGrid"></div>
+      <div class="legend" id="rLegend"></div>
+    </div>
+    <div class="finds" id="rFinds"></div>
+  </div>
+</section>
+
+<!-- ============ MODALS ============ -->
+<div class="modal" id="howModal" hidden role="dialog" aria-modal="true" aria-labelledby="howTitle">
+  <div class="sheet">
+    <h2 class="display" id="howTitle">How to play</h2>
+    <ul>
+      <li>Drag each thing from the drawer into the compartment where it belongs. On a phone or keyboard, tap the thing, then tap a compartment.</li>
+      <li>Right spots in a row build your combo, up to ×5. A wrong spot sends the item back and resets the combo.</li>
+      <li><b>Toss it</b> takes the real junk. Tossing something useful won't work.</li>
+      <li><b>Just in case</b> takes anything, but only 3 things. Use it for mystery items, or when you're stumped.</li>
+      <li>Mystery items have a secret. You find out whether keeping or tossing them was right once the drawer closes.</li>
+    </ul>
+    <div class="acts"><button class="btn primary" id="howClose">Got it</button></div>
+  </div>
+</div>
+<div class="modal" id="pauseModal" hidden role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+  <div class="sheet">
+    <h2 class="display" id="pauseTitle">Paused</h2>
+    <p style="margin:0;color:#C9D3D5">The drawer will wait.</p>
+    <div class="acts"><button class="btn primary" id="resumeBtn">Resume</button><button class="btn" id="quitBtn">Quit to title</button></div>
+  </div>
+</div>
+<div class="modal" id="perkModal" hidden role="dialog" aria-modal="true" aria-labelledby="perkTitle">
+  <div class="sheet" style="max-width:720px">
+    <h2 class="display" id="perkTitle">Pick one</h2>
+    <p style="margin:0;color:#C9D3D5">Perks last the whole run. Curses last one drawer and pay ×1.5.</p>
+    <div class="perks" id="perkList"></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Bins ---------- */
+const BINS = {
+  batteries:{name:'Batteries',     color:'#E0A030', emoji:'🟨'},
+  writing:  {name:'Writing',       color:'#5B8FD6', emoji:'🟦'},
+  cords:    {name:'Cords & chargers', color:'#E9E7E2', emoji:'⬜'},
+  hardware: {name:'Hardware',      color:'#8C939A', emoji:'🟫'},
+  change:   {name:'Loose change',  color:'#C58B4E', emoji:'🟧'},
+  office:   {name:'Office bits',   color:'#6B8F4E', emoji:'🟩'},
+  toss:     {name:'Toss it',       color:'#4A5D62', emoji:'⬛'},
+  keep:     {name:'Just in case',  color:'#F26B2A', emoji:'⭐'}
+};
+let TRAY = ['batteries','writing','cords','hardware','change','office'];
+
+/* ---------- Item catalog ---------- */
+// vb = viewBox [w,h]; w = display width (px at scale 1)
+const C = [
+ // batteries
+ {id:'aa',name:'AA battery',cat:'batteries',ok:['batteries'],vb:[72,26],w:72,
+  g:'<rect x="0" y="1" width="64" height="24" rx="5" fill="#2B2B2B"/><rect x="40" y="1" width="24" height="24" fill="#C77A2C"/><rect x="64" y="8" width="6" height="10" rx="2" fill="#B0B6BA"/>'},
+ {id:'aaa',name:'AAA battery',cat:'batteries',ok:['batteries'],vb:[60,18],w:60,
+  g:'<rect y="1" width="54" height="16" rx="4" fill="#3C3C3C"/><rect x="34" y="1" width="20" height="16" fill="#9C9FA3"/><rect x="54" y="5" width="5" height="8" rx="2" fill="#B0B6BA"/>'},
+ {id:'nine',name:'9-volt battery',cat:'batteries',ok:['batteries'],vb:[48,64],w:46,
+  g:'<rect x="2" y="10" width="44" height="54" rx="5" fill="#3A6FB0"/><rect x="2" y="34" width="44" height="30" fill="#24497A"/><rect x="9" y="2" width="10" height="10" rx="2" fill="#B0B6BA"/><rect x="29" y="2" width="10" height="10" rx="5" fill="#B0B6BA"/>'},
+ {id:'cell',name:'Coin battery',cat:'batteries',ok:['batteries'],vb:[34,34],w:34,
+  g:'<circle cx="17" cy="17" r="16" fill="#D3D7DA"/><circle cx="17" cy="17" r="12" fill="#B5BABE"/><path d="M17 11v12M11 17h12" stroke="#7E858A" stroke-width="2.5"/>'},
+ // writing
+ {id:'pen',name:'Blue pen',cat:'writing',ok:['writing'],vb:[170,16],w:150,
+  g:'<rect x="0" y="2" width="150" height="12" rx="6" fill="#2F5DA8"/><path d="M150 3 L168 8 L150 13 Z" fill="#D8D8D8"/><rect x="14" y="0" width="40" height="4" rx="2" fill="#1E3F78"/>'},
+ {id:'pencil',name:'Pencil stub',cat:'writing',ok:['writing'],vb:[110,16],w:100,
+  g:'<rect x="0" y="2" width="14" height="12" rx="2" fill="#E58FA0"/><rect x="14" y="2" width="6" height="12" fill="#B9BEC2"/><rect x="20" y="2" width="72" height="12" fill="#E8B931"/><path d="M92 2 L108 8 L92 14 Z" fill="#E9C9A0"/><path d="M102 6 L108 8 L102 10 Z" fill="#333"/>'},
+ {id:'hilite',name:'Highlighter',cat:'writing',ok:['writing'],vb:[120,26],w:110,
+  g:'<rect x="0" y="3" width="80" height="20" rx="6" fill="#D7E84A"/><rect x="80" y="5" width="30" height="16" rx="3" fill="#A9B934"/><path d="M110 8 L119 13 L110 18Z" fill="#8A9A20"/>'},
+ {id:'marker',name:'Permanent marker',cat:'writing',ok:['writing'],vb:[130,22],w:120,
+  g:'<rect x="0" y="2" width="96" height="18" rx="7" fill="#1F1F1F"/><rect x="60" y="2" width="8" height="18" fill="#E9E7E2"/><rect x="96" y="4" width="30" height="14" rx="5" fill="#2B2B2B"/>'},
+ // cords
+ {id:'usb',name:'Tangled USB cable',cat:'cords',ok:['cords'],vb:[230,150],w:170,
+  g:'<path d="M14 120 C 40 40, 90 150, 110 70 S 170 10, 150 80 S 210 130, 200 40" stroke="#E9E7E2" stroke-width="6" stroke-linecap="round" fill="none"/><rect x="186" y="14" width="26" height="30" rx="4" fill="#9AA1A6" transform="rotate(10 199 29)"/><rect x="2" y="114" width="22" height="16" rx="3" fill="#2B2B2B"/>'},
+ {id:'brick',name:'Phone charger',cat:'cords',ok:['cords'],vb:[56,70],w:52,
+  g:'<rect x="4" y="16" width="48" height="52" rx="10" fill="#EDEBE6"/><rect x="16" y="2" width="6" height="16" rx="2" fill="#B0B6BA"/><rect x="34" y="2" width="6" height="16" rx="2" fill="#B0B6BA"/><rect x="20" y="52" width="16" height="6" rx="2" fill="#BDB9B0"/>'},
+ {id:'buds',name:'Wired earbuds',cat:'cords',ok:['cords'],vb:[120,90],w:110,
+  g:'<path d="M20 30 C 40 80, 70 10, 90 60 S 60 90, 30 70" stroke="#F4F1EA" stroke-width="3" fill="none"/><circle cx="20" cy="22" r="11" fill="#F4F1EA"/><circle cx="96" cy="66" r="11" fill="#F4F1EA"/><circle cx="20" cy="22" r="5" fill="#BDB9B0"/><circle cx="96" cy="66" r="5" fill="#BDB9B0"/>'},
+ // hardware
+ {id:'allen',name:'Allen key',cat:'hardware',ok:['hardware'],vb:[100,50],w:90,
+  g:'<path d="M6 8 L80 8 L80 44" stroke="#5A6066" stroke-width="8" stroke-linejoin="round" fill="none"/>'},
+ {id:'screws',name:'Loose screws',cat:'hardware',ok:['hardware'],vb:[70,44],w:60,
+  g:'<g fill="#9CA3A9"><rect x="6" y="4" width="20" height="6" rx="2"/><rect x="13" y="10" width="6" height="28"/><g transform="rotate(25 50 22)"><rect x="40" y="2" width="20" height="6" rx="2"/><rect x="47" y="8" width="6" height="28"/></g></g>'},
+ {id:'nut',name:'Hex nut',cat:'hardware',ok:['hardware'],vb:[50,40],w:40,
+  g:'<path fill-rule="evenodd" fill="#8C939A" d="M14 4h22l12 16-12 16H14L2 20z M17 20a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z"/>'},
+ {id:'driver',name:'Tiny screwdriver',cat:'hardware',ok:['hardware'],vb:[120,20],w:110,
+  g:'<rect x="0" y="3" width="44" height="14" rx="6" fill="#C0392B"/><rect x="44" y="8" width="70" height="4" fill="#B8BEC4"/><rect x="112" y="7" width="7" height="6" rx="1" fill="#8C939A"/>'},
+ // change
+ {id:'quarter',name:'Quarter',cat:'change',ok:['change'],vb:[40,40],w:38,value:25,
+  g:'<circle cx="20" cy="20" r="18" fill="#B9BDC0"/><circle cx="20" cy="20" r="13" fill="none" stroke="#9CA1A5" stroke-width="2"/>'},
+ {id:'dime',name:'Dime',cat:'change',ok:['change'],vb:[40,40],w:27,value:10,
+  g:'<circle cx="20" cy="20" r="18" fill="#C3C7CA"/><circle cx="20" cy="20" r="12" fill="none" stroke="#A3A8AC" stroke-width="2"/>'},
+ {id:'nickel',name:'Nickel',cat:'change',ok:['change'],vb:[40,40],w:33,value:5,
+  g:'<circle cx="20" cy="20" r="18" fill="#A9AEB2"/><circle cx="20" cy="20" r="13" fill="none" stroke="#8E9397" stroke-width="2"/>'},
+ {id:'penny',name:'Penny',cat:'change',ok:['change'],vb:[32,32],w:30,value:1,
+  g:'<circle cx="16" cy="16" r="14" fill="#C58B4E"/><circle cx="16" cy="16" r="10" fill="none" stroke="#A86F38" stroke-width="2"/>'},
+ // office
+ {id:'bands',name:'Rubber bands',cat:'office',ok:['office'],vb:[90,70],w:80,
+  g:'<ellipse cx="38" cy="34" rx="30" ry="22" stroke="#D9534F" stroke-width="4" fill="none"/><ellipse cx="52" cy="38" rx="28" ry="20" stroke="#E0A030" stroke-width="4" fill="none" transform="rotate(18 52 38)"/>'},
+ {id:'clips',name:'Paperclips',cat:'office',ok:['office'],vb:[70,50],w:60,
+  g:'<g fill="none" stroke="#B8BEC4" stroke-width="3" stroke-linecap="round"><path d="M10 40 V10 a6 6 0 0 1 12 0 V36 a4 4 0 0 1 -8 0 V14"/><path d="M40 44 V16 a6 6 0 0 1 12 0 V40 a4 4 0 0 1 -8 0 V20" transform="rotate(30 48 30)"/></g>'},
+ {id:'tacks',name:'Thumbtacks',cat:'office',ok:['office'],vb:[60,40],w:54,
+  g:'<circle cx="14" cy="14" r="10" fill="#D9534F"/><circle cx="14" cy="14" r="4" fill="#B03A36"/><circle cx="42" cy="24" r="10" fill="#E0A030"/><circle cx="42" cy="24" r="4" fill="#B57F1E"/>'},
+ {id:'binder',name:'Binder clip',cat:'office',ok:['office'],vb:[50,46],w:44,
+  g:'<rect x="4" y="18" width="42" height="26" rx="3" fill="#1F1F1F"/><path d="M12 18 L16 2 M38 18 L34 2 M16 2 H34" stroke="#B8BEC4" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+ {id:'sticky',name:'Sticky notes',cat:'office',ok:['office'],vb:[64,64],w:56,
+  g:'<rect x="8" y="8" width="54" height="54" rx="2" fill="#D9B92E"/><rect x="2" y="2" width="54" height="54" rx="2" fill="#F4DC5A"/><rect x="2" y="2" width="54" height="10" fill="#E8C93A"/>'},
+ {id:'ties',name:'Twist ties',cat:'office',ok:['office','toss'],vb:[70,40],w:62,
+  g:'<path d="M4 10 C 24 2, 40 20, 66 8" stroke="#E0A030" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M6 32 C 26 22, 44 38, 64 26" stroke="#7FA65E" stroke-width="4" fill="none" stroke-linecap="round"/>'},
+ {id:'button',name:'Spare shirt button',cat:'office',ok:['office','toss'],vb:[30,30],w:28,
+  g:'<circle cx="15" cy="15" r="13" fill="#E9E1D2"/><g fill="#8C8273"><circle cx="11" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><circle cx="11" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></g>'},
+ // junk
+ {id:'menu',name:'Takeout menu',cat:'junk',ok:['toss'],vb:[170,120],w:140,
+  g:'<rect width="170" height="120" rx="3" fill="#EFE9DD"/><rect width="170" height="26" fill="#B83A2E"/><rect x="84" y="0" width="2" height="120" fill="#D8D0C0"/><g fill="#B7AE9C"><rect x="12" y="40" width="58" height="5" rx="2"/><rect x="12" y="54" width="46" height="5" rx="2"/><rect x="12" y="68" width="54" height="5" rx="2"/><rect x="12" y="82" width="40" height="5" rx="2"/><rect x="98" y="40" width="58" height="5" rx="2"/><rect x="98" y="54" width="44" height="5" rx="2"/><rect x="98" y="68" width="52" height="5" rx="2"/></g>'},
+ {id:'soy',name:'Soy sauce packets',cat:'junk',ok:['toss'],vb:[80,50],w:72,
+  g:'<rect x="0" y="6" width="50" height="34" rx="3" fill="#3B2A1E"/><rect x="8" y="14" width="22" height="8" rx="1" fill="#E9E7E2"/><rect x="26" y="14" width="50" height="34" rx="3" fill="#5A3F26"/><rect x="34" y="22" width="22" height="8" rx="1" fill="#E9E7E2"/>'},
+ {id:'receipt',name:'Faded receipt',cat:'junk',ok:['toss'],vb:[56,110],w:46,
+  g:'<path d="M0 0h56v104l-7-6-7 6-7-6-7 6-7-6-7 6-7-6-7 6z" fill="#F4F1EA"/><g fill="#C9C2B4"><rect x="8" y="12" width="40" height="4"/><rect x="8" y="24" width="28" height="3"/><rect x="8" y="32" width="34" height="3"/><rect x="8" y="40" width="22" height="3"/><rect x="8" y="56" width="40" height="5"/></g>'},
+ {id:'coupon',name:'Expired coupon',cat:'junk',ok:['toss'],vb:[120,64],w:104,
+  g:'<rect x="2" y="2" width="116" height="60" rx="4" fill="#F1E6C8" stroke="#B88A3A" stroke-width="2" stroke-dasharray="6 4"/><rect x="14" y="16" width="44" height="14" rx="2" fill="#B83A2E"/><rect x="14" y="38" width="80" height="5" rx="2" fill="#CDBF9C"/><rect x="66" y="16" width="38" height="5" rx="2" fill="#CDBF9C"/>'},
+ {id:'tag',name:'Bread bag tag',cat:'junk',ok:['toss'],vb:[30,28],w:28,
+  g:'<path fill-rule="evenodd" fill="#3A6FB0" d="M2 2h26v24H2z M11 2l4 10 4-10z"/>'},
+ {id:'fortune',name:'Old fortune',cat:'junk',ok:['toss'],vb:[100,24],w:90,
+  g:'<rect x="0" y="2" width="100" height="20" fill="#F4F1EA"/><rect x="10" y="10" width="60" height="3" fill="#C0392B"/>'},
+ {id:'candles',name:'Used birthday candles',cat:'junk',ok:['toss'],vb:[90,30],w:80,
+  g:'<rect x="0" y="2" width="80" height="7" rx="3" fill="#7DB7E8"/><rect x="10" y="2" width="5" height="7" fill="#F4F1EA"/><rect x="30" y="2" width="5" height="7" fill="#F4F1EA"/><rect x="50" y="2" width="5" height="7" fill="#F4F1EA"/><g transform="translate(6 16)"><rect x="0" y="2" width="80" height="7" rx="3" fill="#F29AC0"/><rect x="14" y="2" width="5" height="7" fill="#F4F1EA"/><rect x="34" y="2" width="5" height="7" fill="#F4F1EA"/><rect x="54" y="2" width="5" height="7" fill="#F4F1EA"/></g>'},
+ // mystery
+ {id:'mkey',name:'Mystery key',cat:'mystery',ok:['keep','toss'],vb:[96,40],w:86,mystery:true,
+  good:'The mystery key opens the shed. Good thing you kept it.',
+  goodTossed:'The mystery key opened the shed. It is now in a landfill.',
+  junk:'The mystery key opens nothing. Nobody knows where it came from.',
+  junkTossed:'The mystery key opened nothing. Tossing it was right.',
+  g:'<circle cx="16" cy="20" r="13" fill="none" stroke="#C9A227" stroke-width="7"/><rect x="28" y="16" width="64" height="8" rx="2" fill="#C9A227"/><rect x="72" y="22" width="6" height="10" fill="#C9A227"/><rect x="84" y="22" width="6" height="7" fill="#C9A227"/>'},
+ {id:'remote',name:'Mystery remote',cat:'mystery',ok:['keep','toss'],vb:[44,110],w:38,mystery:true,
+  good:'The mystery remote runs the ceiling fan. Finally.',
+  goodTossed:'The mystery remote ran the ceiling fan. Enjoy the ladder.',
+  junk:'The mystery remote is for a TV you got rid of years ago.',
+  junkTossed:'The mystery remote was for a TV you no longer own. Good toss.',
+  g:'<rect x="2" y="2" width="40" height="106" rx="10" fill="#2B2B2B"/><circle cx="22" cy="18" r="6" fill="#C0392B"/><g fill="#5A5A5A"><rect x="10" y="34" width="9" height="7" rx="2"/><rect x="25" y="34" width="9" height="7" rx="2"/><rect x="10" y="48" width="9" height="7" rx="2"/><rect x="25" y="48" width="9" height="7" rx="2"/><rect x="10" y="62" width="9" height="7" rx="2"/><rect x="25" y="62" width="9" height="7" rx="2"/></g>'},
+ {id:'mscrew',name:'Mystery tiny screw',cat:'mystery',ok:['keep','toss'],vb:[40,20],w:34,mystery:true,
+  good:'The tiny screw is the one missing from your glasses.',
+  goodTossed:'The tiny screw belonged to your glasses. They’re still wobbly.',
+  junk:'The tiny screw belongs to nothing you own.',
+  junkTossed:'The tiny screw belonged to nothing. Good toss.',
+  g:'<rect x="2" y="4" width="8" height="12" rx="2" fill="#D0B56A"/><rect x="10" y="8" width="26" height="4" fill="#D0B56A"/><path d="M14 8v4M19 8v4M24 8v4M29 8v4" stroke="#A48A42" stroke-width="1"/>'}
+];
+/* ---------- Rooms (Endless rotates Desk → Kitchen → Garage → Bathroom) ---------- */
+const ROOMS_ART = [
+{name:'Kitchen',sub:'the drawer by the fridge',comps:[
+ {name:'Utensils',color:'#B9BEC2',items:[
+  {n:'Bottle opener',vb:[90,30],w:80,g:'<rect x="24" y="10" width="64" height="10" rx="5" fill="#2B2B2B"/><path d="M2 15a13 13 0 1 0 26 0a13 13 0 1 0 -26 0z" fill="#B9BEC2"/><path d="M8 11h10v8H8z" fill="#4F3121"/>'},
+  {n:'Measuring spoon',vb:[110,34],w:96,g:'<rect x="30" y="13" width="78" height="8" rx="4" fill="#D3D7DA"/><ellipse cx="18" cy="17" rx="16" ry="14" fill="#B5BABE"/><ellipse cx="18" cy="17" rx="11" ry="9" fill="#9C9FA3"/>'},
+  {n:'Corkscrew',vb:[70,80],w:58,g:'<rect x="4" y="4" width="62" height="14" rx="7" fill="#7A4E33"/><rect x="31" y="18" width="8" height="10" fill="#B0B6BA"/><path d="M35 28c10 4 10 8 0 12s-10 8 0 12-10 8 0 12 0 10 0 14" stroke="#B0B6BA" stroke-width="4" fill="none" stroke-linecap="round"/>'}]},
+ {name:'Bag clips',color:'#E0A030',items:[
+  {n:'Chip clip',vb:[100,40],w:88,g:'<rect x="0" y="6" width="90" height="12" rx="4" fill="#E0A030"/><rect x="0" y="22" width="90" height="12" rx="4" fill="#C98A20"/><rect x="78" y="2" width="18" height="36" rx="5" fill="#2B2B2B"/>'},
+  {n:'Clothespin',vb:[90,24],w:80,g:'<rect x="0" y="2" width="86" height="9" rx="3" fill="#D9B98A"/><rect x="0" y="13" width="86" height="9" rx="3" fill="#C9A676"/><rect x="50" y="4" width="14" height="16" rx="3" fill="#9C9FA3"/>'},
+  {n:'Twist-tie bundle',vb:[70,40],w:60,g:'<path d="M4 10c20 -6 40 8 62 2M4 20c22 6 40 -8 62 2M6 30c20 -6 40 8 60 0" stroke="#5B8F3E" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="28" y="6" width="10" height="28" rx="3" fill="#2B2B2B"/>'}]},
+ {name:'Matches & candles',color:'#D2553A',items:[
+  {n:'Matchbook',vb:[50,60],w:44,g:'<rect x="2" y="8" width="46" height="50" rx="3" fill="#D2553A"/><rect x="2" y="44" width="46" height="14" fill="#6B3A2A"/><rect x="10" y="16" width="30" height="20" rx="3" fill="#F4F1EA"/>'},
+  {n:'Grill lighter',vb:[170,40],w:150,g:'<rect x="0" y="8" width="70" height="26" rx="8" fill="#2F5DA8"/><rect x="40" y="30" width="16" height="8" rx="3" fill="#1E3F78"/><rect x="70" y="16" width="96" height="8" rx="4" fill="#B0B6BA"/>'},
+  {n:'Tea light',vb:[44,44],w:40,g:'<circle cx="22" cy="22" r="20" fill="#B9BEC2"/><circle cx="22" cy="22" r="16" fill="#F4F1EA"/><rect x="21" y="16" width="2" height="8" fill="#333"/>'}]},
+ {name:'Wraps & tape',color:'#5B8FD6',items:[
+  {n:'Clear tape',vb:[60,46],w:56,g:'<circle cx="26" cy="23" r="21" fill="#C9DDF0" opacity=".9"/><circle cx="26" cy="23" r="10" fill="#4F3121"/><path d="M40 8h18l-6 8H44z" fill="#5B8FD6"/>'},
+  {n:'Kitchen twine',vb:[50,50],w:46,g:'<circle cx="25" cy="25" r="22" fill="#D9B98A"/><path d="M8 18c10 4 24 4 34 0M6 26c12 4 26 4 38 0M9 34c10 3 22 3 32 0" stroke="#B08A58" stroke-width="2.5" fill="none"/>'},
+  {n:'Freezer labels',vb:[66,50],w:58,g:'<rect x="2" y="4" width="62" height="42" rx="4" fill="#F4F1EA"/><rect x="8" y="10" width="22" height="14" rx="3" fill="#5B8FD6"/><rect x="36" y="10" width="22" height="14" rx="3" fill="#5B8FD6"/><rect x="8" y="28" width="22" height="14" rx="3" fill="#5B8FD6"/>'}]},
+ {name:'Takeout kit',color:'#C58B4E',items:[
+  {n:'Chopsticks',vb:[170,24],w:150,g:'<path d="M0 4h168l-2 5H0z" fill="#D9B98A"/><path d="M0 14h168l-2 5H0z" fill="#C9A676"/><rect x="0" y="2" width="40" height="20" rx="2" fill="#D2553A"/>'},
+  {n:'Plastic fork',vb:[120,26],w:104,g:'<rect x="0" y="9" width="72" height="8" rx="4" fill="#F4F1EA"/><rect x="72" y="4" width="20" height="18" rx="5" fill="#F4F1EA"/><path d="M90 6h28M90 11h28M90 16h28M90 21h28" stroke="#F4F1EA" stroke-width="3" stroke-linecap="round"/>'},
+  {n:'Napkin stack',vb:[70,60],w:60,g:'<rect x="4" y="16" width="62" height="40" rx="3" fill="#E9E7E2"/><rect x="2" y="8" width="62" height="40" rx="3" fill="#F4F1EA"/><path d="M8 14l50 30" stroke="#D3D7DA" stroke-width="2"/>'}]},
+ {name:'Gadgets',color:'#6B8F4E',items:[
+  {n:'Veggie peeler',vb:[120,30],w:104,g:'<rect x="0" y="8" width="66" height="14" rx="7" fill="#6B8F4E"/><path d="M66 6h44a8 8 0 0 1 0 18H66z" fill="none" stroke="#B9BEC2" stroke-width="4"/><rect x="74" y="13" width="36" height="4" fill="#8C939A"/>'},
+  {n:'Pizza cutter',vb:[110,60],w:96,g:'<rect x="0" y="24" width="56" height="12" rx="6" fill="#D2553A"/><rect x="54" y="27" width="16" height="6" fill="#8C939A"/><circle cx="84" cy="30" r="24" fill="#D3D7DA"/><circle cx="84" cy="30" r="5" fill="#8C939A"/>'},
+  {n:'Meat thermometer',vb:[140,30],w:120,g:'<circle cx="16" cy="15" r="14" fill="#E9E7E2"/><circle cx="16" cy="15" r="10" fill="#F4F1EA"/><path d="M16 15l5 -6" stroke="#D2553A" stroke-width="2"/><rect x="28" y="13" width="110" height="4" rx="2" fill="#B0B6BA"/>'}]},
+ {name:'Toss it',junk:1,items:[
+  {n:'Dried tea bag',vb:[60,70],w:50,g:'<rect x="6" y="20" width="44" height="46" rx="6" fill="#8A6A44"/><path d="M28 20V6" stroke="#E9E7E2" stroke-width="1.5"/><rect x="20" y="0" width="16" height="10" rx="2" fill="#E0A030"/>'},
+  {n:'Bottle cap',vb:[36,36],w:32,g:'<circle cx="18" cy="18" r="16" fill="#D2553A"/><circle cx="18" cy="18" r="11" fill="#B04434"/><path d="M18 2v4M18 30v4M2 18h4M30 18h4M7 7l3 3M26 26l3 3M7 29l3 -3M26 10l3 -3" stroke="#D2553A" stroke-width="3"/>'},
+  {n:'Broken magnet',vb:[60,50],w:52,g:'<path d="M2 6h36l-6 12 8 6-10 20H2z" fill="#5B8FD6"/><circle cx="18" cy="22" r="8" fill="#E8B931"/><path d="M44 10h14v30H48l4-14z" fill="#5B8FD6"/>'},
+  {n:'Stale crackers',vb:[60,30],w:54,g:'<rect x="2" y="4" width="56" height="22" rx="4" fill="#D9B98A" opacity=".8"/><circle cx="14" cy="15" r="3" fill="#B08A58"/><circle cx="30" cy="15" r="3" fill="#B08A58"/><circle cx="46" cy="15" r="3" fill="#B08A58"/>'}]},
+ {name:'Mystery',myst:1,items:[
+  {n:'Unlabeled spice jar',vb:[40,70],w:36,g:'<rect x="4" y="16" width="32" height="52" rx="6" fill="#C9DDF0" opacity=".85"/><rect x="4" y="34" width="32" height="34" rx="6" fill="#B04434"/><rect x="2" y="4" width="36" height="14" rx="3" fill="#2B2B2B"/>'}]}
+]},
+{name:'Garage',sub:'the one on the workbench',comps:[
+ {name:'Fasteners',color:'#8C939A',items:[
+  {n:'Nails',vb:[80,40],w:70,g:'<rect x="4" y="8" width="64" height="4" rx="2" fill="#9C9FA3"/><rect x="0" y="5" width="6" height="10" rx="2" fill="#8C939A"/><rect x="10" y="26" width="64" height="4" rx="2" fill="#9C9FA3"/><rect x="6" y="23" width="6" height="10" rx="2" fill="#8C939A"/><path d="M68 8l8 2-8 2zM74 26l6 2-6 2z" fill="#9C9FA3"/>'},
+  {n:'Wing nut',vb:[60,36],w:50,g:'<path d="M4 6c10 0 16 8 18 18H4zM56 6c-10 0-16 8-18 18h18z" fill="#B9BEC2"/><circle cx="30" cy="24" r="11" fill="#9C9FA3"/><circle cx="30" cy="24" r="4" fill="#4F3121"/>'},
+  {n:'Washers',vb:[60,40],w:50,g:'<circle cx="20" cy="20" r="16" fill="#B9BEC2"/><circle cx="20" cy="20" r="6" fill="#4F3121"/><circle cx="42" cy="22" r="14" fill="#9C9FA3"/><circle cx="42" cy="22" r="5" fill="#4F3121"/>'}]},
+ {name:'Tape',color:'#9E9E9E',items:[
+  {n:'Duct tape',vb:[64,64],w:60,g:'<circle cx="32" cy="32" r="30" fill="#9EA3A7"/><circle cx="32" cy="32" r="16" fill="#D9B98A"/><circle cx="32" cy="32" r="12" fill="#4F3121"/>'},
+  {n:'Electrical tape',vb:[50,50],w:44,g:'<circle cx="25" cy="25" r="23" fill="#1F1F1F"/><circle cx="25" cy="25" r="12" fill="#E9E7E2"/><circle cx="25" cy="25" r="9" fill="#4F3121"/>'},
+  {n:'Painter’s tape',vb:[56,56],w:52,g:'<circle cx="28" cy="28" r="26" fill="#5B8FD6"/><circle cx="28" cy="28" r="14" fill="#D9B98A"/><circle cx="28" cy="28" r="10" fill="#4F3121"/>'}]},
+ {name:'Hand tools',color:'#E0A030',items:[
+  {n:'Tape measure',vb:[70,64],w:62,g:'<rect x="2" y="4" width="58" height="56" rx="12" fill="#E8B931"/><circle cx="30" cy="32" r="14" fill="#2B2B2B"/><rect x="56" y="48" width="12" height="8" fill="#B9BEC2"/>'},
+  {n:'Pliers',vb:[140,44],w:120,g:'<path d="M0 12l70 8M0 32l70 -8" stroke="#D2553A" stroke-width="10" stroke-linecap="round"/><circle cx="76" cy="22" r="8" fill="#8C939A"/><path d="M80 18l56 -2v4l-56 6zM80 26l56 2v-4" fill="#9C9FA3"/>'},
+  {n:'Utility knife',vb:[120,30],w:104,g:'<path d="M0 6h90l10 18H0z" fill="#E8B931"/><rect x="8" y="10" width="60" height="6" rx="3" fill="#2B2B2B"/><path d="M100 10h18l-10 14h-8z" fill="#D3D7DA"/>'}]},
+ {name:'Electrical',color:'#D2553A',items:[
+  {n:'Zip ties',vb:[150,30],w:130,g:'<rect x="0" y="4" width="140" height="6" rx="3" fill="#1F1F1F"/><rect x="0" y="18" width="140" height="6" rx="3" fill="#1F1F1F"/><rect x="136" y="0" width="12" height="28" rx="3" fill="#2B2B2B"/>'},
+  {n:'Wire nuts',vb:[60,40],w:52,g:'<path d="M4 34l8-30h12l8 30z" fill="#E8B931"/><path d="M30 34l8-26h12l8 26z" fill="#D2553A"/>'},
+  {n:'Car fuse',vb:[40,46],w:34,g:'<rect x="4" y="2" width="32" height="24" rx="4" fill="#5B8FD6" opacity=".9"/><rect x="8" y="26" width="8" height="18" fill="#B9BEC2"/><rect x="24" y="26" width="8" height="18" fill="#B9BEC2"/>'}]},
+ {name:'Paint',color:'#5B8FD6',items:[
+  {n:'Paintbrush',vb:[150,36],w:130,g:'<rect x="0" y="12" width="80" height="12" rx="6" fill="#7A4E33"/><rect x="80" y="8" width="20" height="20" fill="#B9BEC2"/><path d="M100 6h40l8 12-8 12h-40z" fill="#5B8FD6"/>'},
+  {n:'Paint stirrer',vb:[170,24],w:150,g:'<rect x="0" y="3" width="168" height="18" rx="9" fill="#D9B98A"/><path d="M120 3h48v18h-48z" fill="#6B8F4E" opacity=".85"/>'},
+  {n:'Color swatches',vb:[50,90],w:40,g:'<rect x="2" y="2" width="46" height="86" rx="4" fill="#F4F1EA"/><rect x="8" y="8" width="34" height="22" fill="#E58FA0"/><rect x="8" y="34" width="34" height="22" fill="#D2553A"/><rect x="8" y="60" width="34" height="22" fill="#8A2E25"/>'}]},
+ {name:'Car stuff',color:'#6B8F4E',items:[
+  {n:'Tire gauge',vb:[120,24],w:104,g:'<rect x="20" y="6" width="96" height="12" rx="6" fill="#B9BEC2"/><path d="M0 4h22v16H0z" fill="#8C939A"/><rect x="90" y="8" width="26" height="8" fill="#F4F1EA"/>'},
+  {n:'Air freshener',vb:[50,80],w:42,g:'<path d="M25 2v10" stroke="#F4F1EA" stroke-width="2"/><path d="M25 12l14 18h-6l12 16h-8l12 18H1l12-18H5l12-16h-6z" fill="#6B8F4E"/><rect x="21" y="64" width="8" height="12" fill="#6B8F4E"/>'},
+  {n:'Spare key fob',vb:[50,70],w:40,g:'<circle cx="25" cy="8" r="6" fill="none" stroke="#B9BEC2" stroke-width="3"/><rect x="6" y="14" width="38" height="54" rx="12" fill="#2B2B2B"/><circle cx="25" cy="32" r="6" fill="#5A5A5A"/><circle cx="25" cy="50" r="6" fill="#5A5A5A"/>'}]},
+ {name:'Toss it',junk:1,items:[
+  {n:'Rusty nail',vb:[80,20],w:70,g:'<rect x="6" y="8" width="66" height="4" rx="2" fill="#8A4A2A"/><rect x="2" y="4" width="6" height="12" rx="2" fill="#7A3E22"/><circle cx="30" cy="10" r="3" fill="#A65A30"/>'},
+  {n:'Empty caulk tube',vb:[130,30],w:110,g:'<rect x="0" y="5" width="96" height="20" rx="4" fill="#F4F1EA"/><rect x="20" y="5" width="40" height="20" fill="#5B8FD6"/><path d="M96 10l32 4v2l-32 4z" fill="#E9E7E2"/>'},
+  {n:'Oily rag',vb:[90,60],w:80,g:'<path d="M4 14c12-10 30 4 44-6s36 4 38 14-6 20 0 30-26 8-40 4-30 4-38-6 6-22-4-36z" fill="#C9A676"/><ellipse cx="40" cy="30" rx="16" ry="10" fill="#4F3A2A" opacity=".7"/>'},
+  {n:'Dead spark plug',vb:[90,30],w:80,g:'<rect x="0" y="10" width="20" height="10" fill="#9C9FA3"/><rect x="20" y="5" width="20" height="20" rx="2" fill="#5A5A5A"/><rect x="40" y="8" width="40" height="14" rx="5" fill="#E9E7E2"/><rect x="80" y="12" width="8" height="6" fill="#B9BEC2"/>'}]},
+ {name:'Mystery',myst:1,items:[
+  {n:'Mystery padlock',vb:[50,64],w:42,g:'<path d="M12 28V16a13 13 0 0 1 26 0v12" fill="none" stroke="#B9BEC2" stroke-width="6"/><rect x="4" y="26" width="42" height="36" rx="6" fill="#C99A2E"/><circle cx="25" cy="42" r="4" fill="#2B2B2B"/><rect x="23" y="44" width="4" height="10" fill="#2B2B2B"/>'}]}
+]},
+{name:'Bathroom',sub:'under the sink',comps:[
+ {name:'Hair',color:'#E58FA0',items:[
+  {n:'Bobby pins',vb:[80,30],w:70,g:'<path d="M2 8h70a4 4 0 0 1 0 8H8" fill="none" stroke="#2B2B2B" stroke-width="3"/><path d="M6 20h66a3 3 0 0 1 0 6H10" fill="none" stroke="#2B2B2B" stroke-width="3"/>'},
+  {n:'Hair tie',vb:[44,44],w:40,g:'<circle cx="22" cy="22" r="17" fill="none" stroke="#E58FA0" stroke-width="6"/><rect x="16" y="1" width="12" height="8" rx="3" fill="#C9708A"/>'},
+  {n:'Comb',vb:[130,30],w:110,g:'<rect x="0" y="0" width="128" height="10" rx="4" fill="#2B2B2B"/><path d="M6 10v18M14 10v18M22 10v18M30 10v18M38 10v18M46 10v18M54 10v18M62 10v18M70 10v18M78 10v18M86 10v18M94 10v18M102 10v18M110 10v18M118 10v18" stroke="#2B2B2B" stroke-width="3"/>'}]},
+ {name:'Dental',color:'#5B8FD6',items:[
+  {n:'Floss',vb:[50,50],w:42,g:'<rect x="4" y="4" width="42" height="42" rx="12" fill="#F4F1EA"/><rect x="4" y="4" width="42" height="16" rx="8" fill="#5B8FD6"/><circle cx="25" cy="32" r="6" fill="#D3D7DA"/>'},
+  {n:'Travel toothpaste',vb:[110,34],w:96,g:'<path d="M0 4h80l10 8v10l-10 8H0z" fill="#F4F1EA"/><rect x="0" y="4" width="10" height="26" fill="#D3D7DA"/><rect x="20" y="10" width="40" height="14" rx="3" fill="#D2553A"/><rect x="90" y="9" width="16" height="16" rx="3" fill="#5B8FD6"/>'},
+  {n:'Brush head',vb:[70,24],w:60,g:'<rect x="0" y="8" width="44" height="10" rx="5" fill="#F4F1EA"/><rect x="40" y="4" width="28" height="16" rx="6" fill="#F4F1EA"/><rect x="44" y="0" width="22" height="6" rx="2" fill="#5B8FD6"/>'}]},
+ {name:'First aid',color:'#D2553A',items:[
+  {n:'Bandages',vb:[90,30],w:80,g:'<rect x="0" y="4" width="88" height="22" rx="11" fill="#D9B98A"/><rect x="30" y="7" width="28" height="16" rx="3" fill="#C9A676"/><g fill="#B08A58"><circle cx="12" cy="11" r="1.5"/><circle cx="18" cy="19" r="1.5"/><circle cx="72" cy="11" r="1.5"/><circle cx="76" cy="19" r="1.5"/></g>'},
+  {n:'Tweezers',vb:[100,20],w:88,g:'<path d="M0 10l96 -8M0 10l96 8" stroke="#B9BEC2" stroke-width="5" stroke-linecap="round"/><rect x="0" y="6" width="14" height="8" rx="3" fill="#9C9FA3"/>'},
+  {n:'Antiseptic wipe',vb:[60,50],w:52,g:'<rect x="2" y="4" width="56" height="42" rx="3" fill="#F4F1EA"/><path d="M2 4l4 4M58 4l-4 4" stroke="#D3D7DA" stroke-width="2"/><path d="M24 16h12v8h8v12h-8v-4" fill="#D2553A"/><path d="M24 16h12v20H24z" fill="#D2553A"/><path d="M16 22h28v8H16z" fill="#D2553A"/>'}]},
+ {name:'Nails',color:'#B48CD6',items:[
+  {n:'Nail clipper',vb:[90,30],w:76,g:'<rect x="0" y="4" width="70" height="10" rx="5" fill="#B9BEC2"/><rect x="0" y="16" width="70" height="10" rx="5" fill="#9C9FA3"/><rect x="60" y="2" width="28" height="8" rx="4" fill="#D3D7DA" transform="rotate(-10 60 6)"/>'},
+  {n:'Emery board',vb:[150,20],w:130,g:'<rect x="0" y="2" width="148" height="16" rx="8" fill="#B48CD6"/><rect x="74" y="2" width="74" height="16" rx="8" fill="#E9E7E2"/>'},
+  {n:'Nail polish',vb:[40,70],w:34,g:'<rect x="12" y="0" width="16" height="26" rx="3" fill="#1F1F1F"/><rect x="4" y="24" width="32" height="44" rx="9" fill="#C9506A"/><rect x="10" y="32" width="6" height="26" rx="3" fill="#E58FA0" opacity=".7"/>'}]},
+ {name:'Hotel samples',color:'#6B8F4E',items:[
+  {n:'Hotel soap',vb:[60,40],w:52,g:'<rect x="2" y="4" width="56" height="32" rx="14" fill="#F4F1EA"/><rect x="2" y="14" width="56" height="12" fill="#6B8F4E"/>'},
+  {n:'Shampoo bottle',vb:[36,80],w:30,g:'<rect x="12" y="0" width="12" height="12" rx="2" fill="#E9E7E2"/><rect x="2" y="10" width="32" height="68" rx="10" fill="#6B8F4E"/><rect x="8" y="34" width="20" height="24" rx="3" fill="#F4F1EA"/>'},
+  {n:'Lotion packet',vb:[50,60],w:42,g:'<rect x="2" y="2" width="46" height="56" rx="4" fill="#E9C9A0"/><path d="M2 2h46v8H2zM2 50h46v8H2z" fill="#D9B98A"/><circle cx="25" cy="30" r="10" fill="#F4F1EA"/>'}]},
+ {name:'Shave',color:'#8C939A',items:[
+  {n:'Razor',vb:[140,40],w:120,g:'<rect x="0" y="16" width="104" height="10" rx="5" fill="#5B8FD6"/><rect x="104" y="4" width="16" height="32" rx="3" fill="#2B2B2B"/><rect x="118" y="8" width="6" height="24" fill="#D3D7DA"/>'},
+  {n:'Spare cartridge',vb:[50,40],w:40,g:'<rect x="4" y="8" width="42" height="24" rx="4" fill="#2B2B2B"/><path d="M8 14h34M8 20h34M8 26h34" stroke="#D3D7DA" stroke-width="2"/>'},
+  {n:'Cotton swabs',vb:[100,30],w:86,g:'<rect x="8" y="6" width="84" height="4" fill="#F4F1EA"/><ellipse cx="8" cy="8" rx="8" ry="6" fill="#F4F1EA"/><ellipse cx="92" cy="8" rx="8" ry="6" fill="#F4F1EA"/><rect x="8" y="20" width="84" height="4" fill="#E9E7E2"/><ellipse cx="8" cy="22" rx="8" ry="6" fill="#E9E7E2"/><ellipse cx="92" cy="22" rx="8" ry="6" fill="#E9E7E2"/>'}]},
+ {name:'Toss it',junk:1,items:[
+  {n:'Empty floss case',vb:[60,56],w:50,g:'<path d="M4 22h40l-3 28c0 2-2 4-4 4H11c-2 0-4-2-4-4z" fill="#C9CDD0"/><path d="M14 30l6 8-4 10M34 28l-4 12" stroke="#9C9FA3" stroke-width="2" fill="none"/><path d="M2 20L40 2l14 10-8 6z" fill="#8C939A"/><circle cx="24" cy="36" r="5" fill="none" stroke="#9C9FA3" stroke-width="2" stroke-dasharray="3 3"/>'},
+  {n:'Dried mascara',vb:[110,24],w:96,g:'<rect x="0" y="2" width="50" height="20" rx="6" fill="#1F1F1F"/><rect x="50" y="4" width="56" height="16" rx="6" fill="#C9506A" opacity=".7"/>'},
+  {n:'Squeezed-out tube',vb:[110,34],w:90,g:'<path d="M0 12h70l10 2v6l-10 2H0z" fill="#D3D7DA"/><rect x="0" y="10" width="10" height="14" fill="#B9BEC2"/><rect x="80" y="11" width="12" height="12" rx="3" fill="#D2553A"/>'},
+  {n:'Gross old comb',vb:[100,40],w:86,g:'<path d="M0 2h60l-6 9H0z" fill="#B07A3A"/><path d="M66 3h32v8H62z" fill="#B07A3A"/><path d="M6 11v14M22 11v8M30 11v14M46 11v6M70 11v14M86 11v10" stroke="#B07A3A" stroke-width="3"/><path d="M2 20c10-10 20 12 32 0s16 14 28 2 14 10 24 0 8 10 12 4" stroke="#3A2A20" stroke-width="3" fill="none"/><path d="M10 30c8-6 16 6 26 0s10 8 22 2" stroke="#3A2A20" stroke-width="2" fill="none"/><circle cx="50" cy="24" r="7" fill="#3A2A20" opacity=".85"/>'}]},
+ {name:'Mystery',myst:1,items:[
+  {n:'Unlabeled cream tube',vb:[100,34],w:86,g:'<path d="M0 4h74l10 8v10l-10 8H0z" fill="#E9E7E2"/><rect x="0" y="4" width="10" height="26" fill="#D3D7DA"/><rect x="84" y="9" width="14" height="16" rx="3" fill="#F4F1EA"/><text x="38" y="23" font-size="14" font-weight="700" fill="#A9B8BB" text-anchor="middle" font-family="Inter,sans-serif">?</text>'}]}
+]}
+];
+const MYST = {
+  kitchen:{good:'The spice jar was saffron. That’s the most expensive thing in the kitchen.',
+           goodTossed:'The spice jar was saffron. You threw out twenty dollars of it.',
+           junk:'The spice jar was paprika from 2014. It tastes like dust.',
+           junkTossed:'The spice jar was ancient paprika. Tossing it was right.'},
+  garage:{good:'The padlock fits the bike lock chain. Good thing you kept it.',
+          goodTossed:'The padlock was for the bike chain. Hope you like walking.',
+          junk:'The padlock has no key, and nobody remembers the combination.',
+          junkTossed:'The padlock had no key anywhere. Tossing it was right.'},
+  bathroom:{good:'The mystery cream was the good sunscreen. Nice save.',
+            goodTossed:'The mystery cream was the good sunscreen. Enjoy the sunburn.',
+            junk:'The mystery cream expired years ago. It has separated.',
+            junkTossed:'The mystery cream had gone bad. Tossing it was right.'}
+};
+const ROOMS = {desk:{name:'Desk', tray:TRAY.slice(), pick:{batteries:2, writing:2, cords:2, hardware:2, change:3, office:3, junk:4, mystery:1}, junk:'junk'}};
+const ROOM_ORDER = ['desk','kitchen','garage','bathroom'];
+const EMO = ['🟥','🟦','🟨','🟩','🟪','🟫'];
+['kitchen','garage','bathroom'].forEach((rid,ri)=>{
+  const art=ROOMS_ART[ri], tray=[], pick={};
+  art.comps.forEach((c,ci)=>{
+    const cat = c.junk ? rid+'_junk' : (c.myst ? rid+'_myst' : rid+'_'+ci);
+    if(!c.junk && !c.myst){ BINS[cat]={name:c.name, color:c.color, emoji:EMO[ci%EMO.length]}; tray.push(cat); pick[cat]=3; }
+    else pick[cat] = c.junk ? 3 : 1;
+    c.items.forEach((it,ii)=>{
+      const d={id:cat+'_'+ii, name:it.n, cat, vb:it.vb, w:it.w, g:it.g, ok: c.junk?['toss']:(c.myst?['keep','toss']:[cat])};
+      if(c.myst) Object.assign(d, {mystery:true}, MYST[rid]);
+      C.push(d);
+    });
+  });
+  ROOMS[rid]={name:art.name, tray, pick, junk:rid+'_junk'};
+});
+function roomFor(round){ return ROOM_ORDER[(round-1)%ROOM_ORDER.length]; }
+
+const BY_CAT = {};
+C.forEach(d=>{(BY_CAT[d.cat]=BY_CAT[d.cat]||[]).push(d)});
+const PICK = {batteries:2, writing:2, cords:2, hardware:2, change:3, office:3, junk:4, mystery:1};
+
+function svg(d, extra){ return `<svg viewBox="0 0 ${d.vb[0]} ${d.vb[1]}" ${extra||''} aria-hidden="true">${d.g}</svg>`; }
+
+/* ---------- Helpers ---------- */
+const $ = id => document.getElementById(id);
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function shuffle(a,r){ for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function fmt(s){ s=Math.max(0,Math.floor(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function dayKey(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function drawerNo(){ const t=new Date(); const a=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()); return Math.floor((a-Date.UTC(2026,0,1))/864e5)+1; }
+function load(){ try{ return JSON.parse(localStorage.getItem('junkdrawer.v1'))||{}; }catch(e){ return {}; } }
+function save(o){ try{ localStorage.setItem('junkdrawer.v1',JSON.stringify(o)); }catch(e){} }
+let toastT;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1900); }
+function show(id){ ['title','game','results'].forEach(s=>$(s).hidden = s!==id); window.scrollTo(0,0); }
+
+/* ---------- Tray build ---------- */
+const tray=$('tray');
+function binClick(el){ el.addEventListener('click',()=>{
+  if(!S||S.over||S.paused) return;
+  if(S.sel) tryPlace(S.sel, el.dataset.bin, el);
+  else toast('Pick something from the drawer first.');
+}); }
+function buildTray(list){
+  TRAY=list.slice(); tray.innerHTML='';
+  TRAY.forEach(b=>{
+    const el=document.createElement('button');
+    el.className='comp'; el.dataset.bin=b; el.id='bin-'+b;
+    el.innerHTML=`<span class="stash"></span><span class="lab"><span class="nm">${BINS[b].name}</span><span class="ct">${b==='change'?'$0.00':'0'}</span></span>`;
+    binClick(el); tray.appendChild(el);
+  });
+}
+buildTray(ROOMS.desk.tray);
+document.querySelectorAll('.bins [data-bin]').forEach(binClick);
+
+/* ---------- Game state ---------- */
+let S=null, zTop=10, tick=null;
+
+/* ---------- Endless run ---------- */
+// Round n: +2 items per round (spread over categories), more mysteries, tighter par.
+const GROW=['junk','office','change','batteries','writing','hardware','cords','mystery'];
+let RUN=null; // {round,total,strikes,mods,curse}
+function freshRun(){ return {round:1,total:0,strikes:3,mods:{keep:3,cap:5,parBonus:0,dropSlow:0},curse:null}; }
+const PERKS=[
+  {id:'keep', name:'Bigger "Just in case"', d:'+1 slot in Just in case.',      ok:r=>r.mods.keep<6,     apply:r=>r.mods.keep++},
+  {id:'cap',  name:'Higher combo cap',      d:'Combo can climb 1 higher.',      ok:r=>r.mods.cap<8,      apply:r=>r.mods.cap++},
+  {id:'life', name:'Spare drawer',          d:'+1 heart before the run ends.',  ok:r=>r.strikes<5,       apply:r=>r.strikes++},
+  {id:'par',  name:'Slower clock',          d:'+1 s of par per item.',          ok:r=>r.mods.parBonus<3, apply:r=>r.mods.parBonus++},
+  {id:'drop', name:'Lid on it',             d:'Junk falls in less often.',      ok:r=>r.round>=3&&r.mods.dropSlow<3, apply:r=>r.mods.dropSlow++},
+];
+const CURSES=[
+  {id:'nohint', name:'No hints',   d:'Hint is off for the next drawer. Score ×1.5.'},
+  {id:'dim',    name:'Lights out', d:'The next drawer is dark. Score ×1.5.'},
+  {id:'flood',  name:'Avalanche',  d:'Junk falls in twice as fast next drawer. Score ×1.5.'},
+];
+function offerPerks(){
+  const pool=shuffle(PERKS.filter(x=>x.ok(RUN)),Math.random).slice(0,2);
+  const cs=CURSES.filter(c=>c.id!=='flood'||RUN.round>=3);
+  const curse=cs[Math.floor(Math.random()*cs.length)];
+  const opts=pool.map(x=>({...x,kind:'Perk'})).concat([{...curse,kind:'Curse'}]);
+  $('perkTitle').textContent=`Before drawer ${RUN.round}: pick one`;
+  $('perkList').innerHTML=opts.map((o,i)=>`<button class="perk ${o.kind==='Curse'?'curse':''}" data-i="${i}"><span class="k">${o.kind}</span><b>${o.name}</b><span class="d">${o.d}</span></button>`).join('');
+  $('perkList').querySelectorAll('.perk').forEach(b=>b.addEventListener('click',()=>{
+    const o=opts[+b.dataset.i];
+    if(o.kind==='Curse') RUN.curse=o.id; else o.apply(RUN);
+    $('perkModal').hidden=true; newGame('endless');
+  }));
+  $('perkModal').hidden=false; $('perkList').querySelector('.perk').focus();
+}
+function pickFor(round,room){
+  const R=ROOMS[room];
+  const p=Object.assign({},R.pick);
+  const GROW=[R.junk].concat(R.tray, Object.keys(R.pick).filter(c=>!R.tray.includes(c)&&c!==R.junk));
+  for(let k=0;k<(round-1)*2;k++){
+    for(let j=0;j<GROW.length;j++){ const c=GROW[(k+j)%GROW.length]; if(p[c]<BY_CAT[c].length){ p[c]++; break; } }
+  }
+  return p;
+}
+function parPer(round){ return Math.max(4, 8-0.75*(round-1)); }
+function startRun(){ RUN=freshRun(); newGame('endless'); }
+
+function newGame(mode){
+  const daily = mode==='daily';
+  if(!daily && !RUN) RUN=freshRun();
+  const M = daily ? {keep:3,cap:5,parBonus:0,dropSlow:0} : RUN.mods;
+  const curse = daily ? null : RUN.curse;
+  const round = daily ? 1 : RUN.round;
+  const room = daily ? 'desk' : roomFor(round);
+  const pick = daily ? PICK : pickFor(round,room);
+  buildTray(ROOMS[room].tray);
+  const no = drawerNo();
+  const seed = daily ? (no*7919+17) : Math.floor(Math.random()*1e9);
+  const r = rng(seed);
+  let defs=[];
+  Object.keys(pick).forEach(cat=>{ defs=defs.concat(shuffle(BY_CAT[cat].slice(),r).slice(0,pick[cat])); });
+  const items = defs.map(d=>({d, miss:false, dest:null, good: d.mystery ? r()<0.5 : null, el:null, r:0}));
+  S={mode, no, seed, items, round, room, startN:items.length, perItem:daily?8:parPer(round)+M.parBonus, keepMax:M.keep, cap:M.cap, curse, mult:curse?1.5:1,
+     nextDrop: (!daily && round>=3) ? dropGap(round,M,curse) : Infinity, dropped:0, overflow:false, order:[], combo:0, best:0, score:0, keep:[], tossN:0, change:0,
+     t0:performance.now(), pausedMs:0, pausedAt:0, paused:false, over:false, sel:null};
+  // reset bins
+  TRAY.forEach(b=>{ const el=$('bin-'+b); el.querySelector('.stash').innerHTML=''; });
+  $('keepStash').innerHTML='';
+  $('drawer').classList.remove('shut');
+  $('drawerName').textContent = daily ? `Drawer #${no} · Today's drawer` : `Endless · ${ROOMS[room].name} · Drawer ${round} · ${'♥'.repeat(RUN.strikes)}${RUN.total?` · ${RUN.total.toLocaleString()} pts`:''}${curse?` · Curse: ${CURSES.find(c=>c.id===curse).name}`:''}`;
+  $('floor').classList.toggle('dim', curse==='dim');
+  $('hintBtn').style.opacity = curse==='nohint'?'.35':'';
+  $('totalN').textContent = items.length;
+  buildPile(r);
+  updateAll();
+  show('game');
+  clearInterval(tick); tick=setInterval(()=>{ updateClock(); maybeDrop(); },250); updateClock();
+}
+
+/* ---------- Junk drops (Endless, drawer 3+) ---------- */
+const OVERFLOW_ROOM=8; // overflow when unsorted things exceed the drawer's starting size + this
+function dropGap(round,M,curse){ const g=Math.max(3, 11-round)+M.dropSlow*2; return curse==='flood'?g/2:g; }
+function maybeDrop(){
+  if(!S||S.over||S.paused||S.nextDrop===Infinity) return;
+  if(elapsed()<S.nextDrop) return;
+  S.nextDrop=elapsed()+dropGap(S.round,RUN.mods,S.curse);
+  const cats=Object.keys(ROOMS[S.room].pick);
+  const pool=C.filter(d=>!d.mystery && cats.includes(d.cat));
+  const d=pool[Math.floor(Math.random()*pool.length)];
+  const it={d, miss:false, dest:null, good:null, el:null, r:0, dropped:true};
+  S.items.push(it); S.dropped++;
+  placeItem(it, 5+Math.random()*90, 5+Math.random()*85, ++zTop, Math.random);
+  it.el.classList.add('dropin');
+  $('totalN').textContent=S.items.length;
+  const left=S.items.filter(i=>!i.dest).length;
+  updateAll();
+  const cap=S.startN+OVERFLOW_ROOM;
+  if(left>=cap){ S.overflow=true; toast('The drawer overflowed!'); finish(); return; }
+  if(left>=cap-3) toast(`Drawer’s filling up: ${left}/${cap}`);
+}
+
+function buildPile(r){
+  const floor=$('floor'); floor.innerHTML='';
+  const n=S.items.length, cols=5, rows=Math.ceil(n/cols);
+  const cells=shuffle([...Array(cols*rows).keys()],r);
+  const sorted=S.items.slice().sort((a,b)=>(b.d.w*b.d.w*b.d.vb[1]/b.d.vb[0])-(a.d.w*a.d.w*a.d.vb[1]/a.d.vb[0]));
+  sorted.forEach((it,i)=>{
+    const c=cells[i], col=c%cols, row=Math.floor(c/cols);
+    const px=(col+0.1+r()*0.8)/cols*100, py=(row+0.1+r()*0.8)/rows*100;
+    placeItem(it,px,py,10+i,r);
+  });
+  zTop=10+n;
+}
+function placeItem(it,px,py,z,r){
+    const floor=$('floor');
+    const h=it.d.w*it.d.vb[1]/it.d.vb[0];
+    it.r=Math.round((r()*2-1)*(it.d.w>120?25:40));
+    const el=document.createElement('button');
+    el.className='it'; el.setAttribute('aria-label',it.d.name);
+    el.style.setProperty('--w',it.d.w);
+    el.style.left=`calc(${px}% - ${px/100} * ${it.d.w} * var(--s) * 1px)`;
+    el.style.top=`calc(${py}% - ${py/100} * ${h} * var(--s) * 1px)`;
+    el.style.transform=`rotate(${it.r}deg)`;
+    el.style.zIndex=z;
+    el.innerHTML=svg(it.d);
+    el.addEventListener('pointerdown',e=>onDown(e,it));
+    el.addEventListener('click',e=>{ if(e.detail===0) toggleSel(it); }); // keyboard
+    it.el=el; floor.appendChild(el);
+}
+
+/* ---------- Selection ---------- */
+function toggleSel(it){
+  if(S.over||S.paused) return;
+  if(S.sel===it){ clearSel(); return; }
+  clearSel(); S.sel=it; it.el.classList.add('selected'); document.body.classList.add('armed');
+}
+function clearSel(){ if(S&&S.sel&&S.sel.el) S.sel.el.classList.remove('selected'); if(S) S.sel=null; document.body.classList.remove('armed'); }
+
+/* ---------- Drag ---------- */
+let drag=null, hoverEl=null;
+function binAt(x,y){ const els=document.elementsFromPoint(x,y); for(const e of els){ const b=e.closest&&e.closest('[data-bin]'); if(b) return b; } return null; }
+function setHover(b){ if(hoverEl===b) return; if(hoverEl) hoverEl.classList.remove('hover'); hoverEl=b; if(b) b.classList.add('hover'); }
+function onDown(e,it){
+  if(S.over||S.paused||e.button>0) return;
+  e.preventDefault();
+  drag={it, x0:e.clientX, y0:e.clientY, id:e.pointerId, moved:false};
+  it.el.style.zIndex=++zTop;
+  window.addEventListener('pointermove',onMove);
+  window.addEventListener('pointerup',onUp);
+  window.addEventListener('pointercancel',onCancel);
+}
+function onMove(e){
+  if(!drag||e.pointerId!==drag.id) return;
+  const dx=e.clientX-drag.x0, dy=e.clientY-drag.y0;
+  if(!drag.moved){ if(Math.hypot(dx,dy)<6) return; drag.moved=true; drag.it.el.classList.add('dragging'); if(S.sel&&S.sel!==drag.it) clearSel(); }
+  drag.it.el.style.transform=`translate(${dx}px,${dy}px) rotate(${drag.it.r*0.4}deg) scale(1.12)`;
+  setHover(binAt(e.clientX,e.clientY));
+}
+function endListeners(){ window.removeEventListener('pointermove',onMove); window.removeEventListener('pointerup',onUp); window.removeEventListener('pointercancel',onCancel); }
+function onUp(e){
+  if(!drag||e.pointerId!==drag.id) return;
+  endListeners();
+  const d=drag; drag=null; setHover(null);
+  if(!d.moved){ toggleSel(d.it); return; }
+  d.it.el.classList.remove('dragging');
+  const b=binAt(e.clientX,e.clientY);
+  if(b) tryPlace(d.it,b.dataset.bin,b); else goHome(d.it);
+}
+function onCancel(){ if(!drag) return; endListeners(); const d=drag; drag=null; setHover(null); d.it.el.classList.remove('dragging'); goHome(d.it); }
+function goHome(it){
+  const el=it.el; el.classList.add('returning'); el.style.transform=`rotate(${it.r}deg)`;
+  setTimeout(()=>el.classList.remove('returning'),280);
+}
+
+/* ---------- Placing ---------- */
+const WRONG=['Nope, not in there.','Hmm, wrong spot.','That doesn’t go there.','Try another compartment.'];
+function flash(el,cls,ms){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(()=>el.classList.remove(cls),ms); }
+function tryPlace(it,bin,binEl){
+  if(S.over||it.dest) return;
+  if(bin==='keep' && S.keep.length>=S.keepMax){
+    flash(binEl,'shake',360); toast(`Just in case is full. ${S.keepMax} things, max.`); goHome(it); return;
+  }
+  const ok = bin==='keep' || it.d.ok.includes(bin);
+  if(!ok){
+    it.miss=true; S.combo=0;
+    flash(binEl,'shake',360); flash(binEl,'bad',600);
+    toast(bin==='toss' ? 'You’ll want that later. Don’t toss it.' : WRONG[Math.floor(Math.random()*WRONG.length)]);
+    goHome(it); updateAll(); return;
+  }
+  let pts=0;
+  if(it.d.mystery){ pts=0; }
+  else if(bin==='keep'){ pts=25; }
+  else { S.combo=Math.min(S.combo+1,S.cap); S.best=Math.max(S.best,S.combo); pts=100*S.combo; flash($('comboPill'),'bump',320); }
+  S.score+=pts; it.dest=bin; S.order.push(it);
+  if(bin==='keep') S.keep.push(it);
+  if(bin==='toss') S.tossN++;
+  if(bin==='change') S.change+=it.d.value||0;
+  // stash
+  const stash = bin==='keep' ? $('keepStash') : (bin==='toss' ? null : binEl.querySelector('.stash'));
+  if(stash){ stash.insertAdjacentHTML('beforeend',svg(it.d)); }
+  if(pts>0){ const p=document.createElement('span'); p.className='pts'; p.textContent='+'+pts; binEl.appendChild(p); setTimeout(()=>p.remove(),820); }
+  if(it.d.mystery) toast(bin==='keep' ? 'Kept. You’ll find out what it was later.' : 'Tossed. You’ll find out what it was later.');
+  if(S.sel===it) clearSel();
+  const el=it.el; el.classList.add('gone'); el.style.pointerEvents='none'; setTimeout(()=>el.remove(),200);
+  updateAll();
+  if(S.order.length===S.items.length && !S.over) finish();
+}
+
+/* ---------- HUD ---------- */
+function updateAll(){
+  const n=S.order.length, t=S.items.length;
+  $('sortedN').textContent=n;
+  $('barFill').style.width=(n/t*100)+'%';
+  $('comboX').textContent='×'+Math.max(1,S.combo);
+  $('scoreN').textContent=S.score;
+  TRAY.forEach(b=>{
+    const cnt=S.order.filter(i=>i.dest===b).length;
+    $('bin-'+b).querySelector('.ct').textContent = b==='change' ? '$'+(S.change/100).toFixed(2) : cnt;
+    $('bin-'+b).setAttribute('aria-label',`${BINS[b].name}, ${cnt} inside`);
+  });
+  $('tossCt').textContent=S.tossN+' tossed';
+  $('keepCt').textContent=S.keep.length+' of '+S.keepMax+' slots';
+}
+function elapsed(){ const now = S.paused ? S.pausedAt : performance.now(); return (now - S.t0 - S.pausedMs)/1000; }
+function updateClock(){ if(S && !S.over) $('clock').textContent=fmt(elapsed()); }
+
+/* ---------- Hint ---------- */
+$('hintBtn').addEventListener('click',()=>{
+  if(!S||S.over||S.paused) return;
+  if(S.curse==='nohint'){ toast('Cursed: no hints this drawer.'); return; }
+  let it=S.sel;
+  if(!it){ const left=S.items.filter(i=>!i.dest&&!i.d.mystery); if(!left.length){ toast('Only mystery items left. Your call!'); return; } it=left[Math.floor(Math.random()*left.length)]; toggleSel(it); }
+  if(it.d.mystery){ toast('Mystery item: keep it or toss it. Your call.'); return; }
+  const b=it.d.ok[0]; S.combo=0; updateAll();
+  flash($('bin-'+b),'hinted',1600);
+  toast(`${it.d.name} → ${BINS[b].name}. (Combo reset)`);
+});
+
+/* ---------- Pause ---------- */
+function pause(){ if(!S||S.over||S.paused) return; S.paused=true; S.pausedAt=performance.now(); $('pauseModal').hidden=false; $('resumeBtn').focus(); }
+function resume(){ if(!S||!S.paused) return; S.pausedMs+=performance.now()-S.pausedAt; S.paused=false; $('pauseModal').hidden=true; }
+$('pauseBtn').addEventListener('click',pause);
+$('resumeBtn').addEventListener('click',resume);
+$('quitBtn').addEventListener('click',()=>{ $('pauseModal').hidden=true; S.over=true; clearInterval(tick); if(S.mode==='endless') RUN=null; goTitle(); });
+
+/* ---------- Finish ---------- */
+function finish(){
+  S.over=true; clearInterval(tick);
+  S.secs=elapsed();
+  clearSel();
+  setTimeout(()=>$('drawer').classList.add('shut'),250);
+  setTimeout(showResults,950);
+}
+
+function showResults(){
+  const t=S.items.length;
+  const done=S.items.filter(i=>i.dest);
+  const first=done.filter(i=>!i.miss).length;
+  const acc=done.length?first/done.length:0;
+  const finds=[];
+  // mystery
+  let myst=0;
+  S.items.filter(i=>i.d.mystery && i.dest).forEach(i=>{
+    const kept=i.dest==='keep';
+    let txt,pts;
+    if(i.good){ txt= kept? i.d.good : i.d.goodTossed; pts= kept?250:-100; }
+    else { txt= kept? i.d.junk : i.d.junkTossed; pts= kept?0:50; }
+    myst+=pts; finds.push({svg:svg(i.d),txt,pts});
+  });
+  if(S.change>0) finds.unshift({svg:svg(C.find(c=>c.id==='quarter')), txt:`$${(S.change/100).toFixed(2)} in loose change`, pts:S.change});
+  const par=Math.round(S.items.length*S.perItem), timeBonus=S.overflow?0:Math.max(0,Math.round((par-S.secs)*5));
+  if(timeBonus>0) finds.push({svg:'<svg viewBox="0 0 24 24" fill="none" stroke="#A9B8BB" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>', txt:`Done ${fmt(par-S.secs)} faster than par (${fmt(par)})`, pts:timeBonus});
+  finds.push({svg:'<svg viewBox="0 0 24 24" fill="none" stroke="#A9B8BB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>', txt:`${S.tossN} tossed · ${S.keep.length} kept just in case`, pts:null});
+  let total=Math.max(0,S.score+myst+S.change+timeBonus);
+  if(S.dropped) finds.push({svg:svg(C.find(c=>c.cat===ROOMS[S.room].junk)), txt:`${S.dropped} thing${S.dropped>1?'s':''} fell in while you sorted`, pts:null});
+  if(S.mult>1 && !S.overflow){ const bonus=Math.round(total*(S.mult-1)); finds.push({svg:'<svg viewBox="0 0 24 24" fill="none" stroke="#FF8A4C" stroke-width="2" aria-hidden="true"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>', txt:`Curse survived: ${CURSES.find(c=>c.id===S.curse).name} (×${S.mult})`, pts:bonus}); total+=bonus; }
+  S.total=total;
+
+  let grade,line;
+  if(acc===1){ grade='Spotless'; line='Every single thing, first try. The drawer closes with a satisfying click.'; }
+  else if(acc>=0.9){ grade='Tidy'; line='Nearly perfect. One or two things needed a second look.'; }
+  else if(acc>=0.75){ grade='Tidy-ish'; line='It closes. That’s what matters.'; }
+  else { grade='Still junky'; line='It closes, technically. Don’t open it in front of guests.'; }
+  S.grade=grade;
+
+  // streak
+  if(S.mode==='daily'){
+    const st=load(), today=dayKey(), y=new Date(); y.setDate(y.getDate()-1);
+    if(st.last!==today){ st.streak = st.last===dayKey(y) ? (st.streak||0)+1 : 1; st.last=today; }
+    st.bestScore=Math.max(st.bestScore||0,total); save(st);
+  }
+
+  // endless run: pass = 75%+ first try AND within par
+  let runOver=false;
+  if(S.mode==='endless'){
+    const passed = !S.overflow && acc>=0.75 && S.secs<=par;
+    if(passed) RUN.total+=total;
+    RUN.curse=null; S.passed=passed;
+    const why = S.overflow ? 'The drawer overflowed' : (acc<0.75 ? 'Under 75% first try' : `Over par (${fmt(par)})`);
+    if(passed){
+      line += ` Drawer ${S.round} cleared. The next one is bigger and the clock is tighter.`;
+      RUN.round++;
+    } else if(RUN.strikes>1){
+      RUN.strikes--;
+      grade='Strike';
+      line=`${why}. This drawer’s points aren’t banked. You lose a heart (${'♥'.repeat(RUN.strikes)} left) and get another go at drawer ${S.round}.`;
+    } else {
+      runOver=true;
+      grade='Run over';
+      line=`${why} on drawer ${S.round}. You cleared ${S.round-1} drawer${S.round-1===1?'':'s'} for ${RUN.total.toLocaleString()} pts.`;
+      const st=load(); const isBest=RUN.total>(st.bestRun||0);
+      st.bestRun=Math.max(st.bestRun||0,RUN.total); st.bestRound=Math.max(st.bestRound||0,S.round-1); save(st);
+      if(isBest && RUN.total>0) line+=' New best run!';
+      S.runTotal=RUN.total; S.runRounds=S.round-1;
+      RUN=null;
+    }
+    S.grade=grade;
+  }
+  S.runOver=runOver;
+  $('resEyebrow').textContent = S.mode==='daily' ? `Drawer #${S.no} closed` : (runOver?`Endless run · ended on drawer ${S.round}`:`Endless run · Drawer ${S.round} closed · ${RUN.total.toLocaleString()} pts banked`);
+  $('resGrade').textContent=grade; $('resLine').textContent=line;
+  $('rScore').textContent=total.toLocaleString();
+  $('rTime').textContent=fmt(S.secs);
+  $('rAcc').textContent= done.length ? `${first}/${done.length}` : '—';
+  $('rCombo').textContent='×'+Math.max(1,S.best);
+  $('rGrid').innerHTML=S.order.map(i=>`<i style="background:${BINS[i.dest].color}" class="${i.miss?'miss':''}" title="${i.d.name} → ${BINS[i.dest].name}"></i>`).join('');
+  const used=[...new Set(S.order.map(i=>i.dest))];
+  $('rLegend').innerHTML=Object.keys(BINS).filter(b=>used.includes(b)).map(b=>`<span><i style="background:${BINS[b].color}"></i>${BINS[b].name}</span>`).join('');
+  $('rFinds').innerHTML='<b style="font-size:16px">Score breakdown</b>' + `<div class="find"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#FF8A4C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.6 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></span><span class="tx">Sorting and combos</span><span class="pt">+${S.score}</span></div>` +
+    finds.map(f=>`<div class="find"><span class="ic">${f.svg}</span><span class="tx">${f.txt}</span><span class="pt ${f.pts==null?'zero':(f.pts<0?'neg':(f.pts===0?'zero':''))}">${f.pts==null?'':(f.pts>0?'+'+f.pts:(f.pts===0?'no bonus':f.pts))}</span></div>`).join('');
+  $('nextBtn').textContent = S.mode==='daily' ? 'Play endless' : (runOver ? 'New run' : (S.passed ? 'Pick a perk' : `Retry drawer ${RUN.round}`));
+  show('results');
+}
+
+$('nextBtn').addEventListener('click',()=>{ if(S.mode==='daily'||S.runOver) startRun(); else if(S.passed) offerPerks(); else newGame('endless'); });
+$('homeBtn').addEventListener('click',goTitle);
+$('copyBtn').addEventListener('click',async()=>{
+  const head = S.mode==='daily' ? `Junk Drawer #${S.no}` : (S.runOver ? `Junk Drawer endless run: ${S.runRounds} drawers, ${S.runTotal} pts total` : `Junk Drawer endless, drawer ${S.round}`);
+  const first=S.items.filter(i=>!i.miss).length;
+  const grid=S.order.map(i=>i.miss?'🟥':BINS[i.dest].emoji);
+  const rows=[]; for(let k=0;k<grid.length;k+=8) rows.push(grid.slice(k,k+8).join(''));
+  const txt=`${head}: ${S.grade}\n${first}/${S.items.length} first try · ${fmt(S.secs)} · ×${Math.max(1,S.best)} combo · ${S.total} pts\n${rows.join('\n')}`;
+  try{ await navigator.clipboard.writeText(txt); toast('Copied. Go brag.'); }
+  catch(e){ toast('Couldn’t copy here. Try another browser.'); }
+});
+
+/* ---------- Title ---------- */
+function goTitle(){
+  const st=load(), no=drawerNo();
+  $('dailyLabel').textContent = st.last===dayKey() ? 'Replay today’s drawer' : 'Open today’s drawer';
+  const bits=[`Drawer #${no}`];
+  if(st.streak) bits.push(`Streak: ${st.streak} day${st.streak>1?'s':''}`);
+  if(st.bestScore) bits.push(`Best: ${st.bestScore.toLocaleString()} pts`);
+  if(st.bestRun) bits.push(`Best run: ${st.bestRound} drawers, ${st.bestRun.toLocaleString()} pts`);
+  $('titleMeta').textContent=bits.join(' · ');
+  show('title');
+}
+(function peek(){
+  const p=$('peek');
+  const put=(id,x,y,w,rot)=>{ const d=C.find(c=>c.id===id); p.insertAdjacentHTML('beforeend',svg(d,`style="left:${x}px;top:${y}px;width:${w}px;transform:rotate(${rot}deg)"`)); };
+  put('menu',26,26,140,-10); put('usb',180,40,190,0); put('aa',360,70,70,30); put('bands',400,22,80,0);
+  put('mkey',300,18,86,-14); put('pen',110,128,150,8); put('quarter',40,120,36,0);
+})();
+$('playDaily').addEventListener('click',()=>newGame('daily'));
+$('playEndless').addEventListener('click',startRun);
+$('howBtn').addEventListener('click',()=>{ $('howModal').hidden=false; $('howClose').focus(); });
+$('howClose').addEventListener('click',()=>{ $('howModal').hidden=true; });
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(!$('howModal').hidden){ $('howModal').hidden=true; return; }
+    if(S&&S.paused){ resume(); return; }
+    if(S&&S.sel){ clearSel(); return; }
+    if(!$('game').hidden) pause();
+  }
+});
+document.addEventListener('visibilitychange',()=>{ if(document.hidden && !$('game').hidden) pause(); });
+goTitle();
+})();
+</script>
+</body>
+</html>

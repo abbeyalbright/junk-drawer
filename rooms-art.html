@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Junk Drawer rooms art</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#1E2B2F;--panel:#2A3A3F;--line:#3B5056;--ink:#F4F1EA;--mute:#A9B8BB;--accent:#F26B2A;--floor:#4F3121;--wood:#7A4E33;--tray:#D8BF98;--comp:#C4A679;--comp-ink:#2A1D12}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;padding:32px 16px 64px}
+.wrap{max-width:1100px;margin:0 auto}
+h1,h2{font-family:'Bricolage Grotesque',Inter,sans-serif;font-weight:800;letter-spacing:-.02em;margin:0}
+h1{font-size:40px}
+.lead{color:var(--mute);margin:8px 0 32px;max-width:60ch;line-height:1.5}
+.room{margin-bottom:48px}
+.room h2{font-size:28px;display:flex;align-items:baseline;gap:12px}
+.room h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
+.drawer{margin-top:14px;background:var(--wood);border-radius:14px;padding:12px}
+.floor{background:var(--floor);border-radius:8px;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.comp{background:var(--tray);border-radius:10px;padding:10px}
+.comp .hd{display:flex;align-items:center;gap:8px;color:var(--comp-ink);font-weight:700;font-size:14px;margin-bottom:8px}
+.comp .hd i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.comp.junk{background:#55666A}.comp.junk .hd{color:var(--ink)}
+.comp.myst{background:#3A2A22;outline:2px dashed var(--accent);outline-offset:-2px}.comp.myst .hd{color:#FF8A4C}
+.items{display:flex;flex-wrap:wrap;gap:10px}
+.it{background:var(--comp);border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:96px;flex:1}
+.comp.junk .it{background:#46575B}.comp.myst .it{background:#2C201A}
+.it svg{display:block;max-width:100%;height:auto}
+.it span{font-size:12px;color:var(--comp-ink);text-align:center}
+.comp.junk .it span,.comp.myst .it span{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Rooms: new art</h1>
+  <p class="lead">Three new drawers, drawn in the same flat style as the current items. Each room has 6 compartments with 3 items each, plus junk to toss and one mystery item. Items are shown at their in-game size.</p>
+  <div id="rooms"></div>
+</div>
+<script>
+const ROOMS=[
+{name:'Kitchen',sub:'the drawer by the fridge',comps:[
+ {name:'Utensils',color:'#B9BEC2',items:[
+  {n:'Bottle opener',vb:[90,30],w:80,g:'<rect x="24" y="10" width="64" height="10" rx="5" fill="#2B2B2B"/><path d="M2 15a13 13 0 1 0 26 0a13 13 0 1 0 -26 0z" fill="#B9BEC2"/><path d="M8 11h10v8H8z" fill="#4F3121"/>'},
+  {n:'Measuring spoon',vb:[110,34],w:96,g:'<rect x="30" y="13" width="78" height="8" rx="4" fill="#D3D7DA"/><ellipse cx="18" cy="17" rx="16" ry="14" fill="#B5BABE"/><ellipse cx="18" cy="17" rx="11" ry="9" fill="#9C9FA3"/>'},
+  {n:'Corkscrew',vb:[70,80],w:58,g:'<rect x="4" y="4" width="62" height="14" rx="7" fill="#7A4E33"/><rect x="31" y="18" width="8" height="10" fill="#B0B6BA"/><path d="M35 28c10 4 10 8 0 12s-10 8 0 12-10 8 0 12 0 10 0 14" stroke="#B0B6BA" stroke-width="4" fill="none" stroke-linecap="round"/>'}]},
+ {name:'Bag clips',color:'#E0A030',items:[
+  {n:'Chip clip',vb:[100,40],w:88,g:'<rect x="0" y="6" width="90" height="12" rx="4" fill="#E0A030"/><rect x="0" y="22" width="90" height="12" rx="4" fill="#C98A20"/><rect x="78" y="2" width="18" height="36" rx="5" fill="#2B2B2B"/>'},
+  {n:'Clothespin',vb:[90,24],w:80,g:'<rect x="0" y="2" width="86" height="9" rx="3" fill="#D9B98A"/><rect x="0" y="13" width="86" height="9" rx="3" fill="#C9A676"/><rect x="50" y="4" width="14" height="16" rx="3" fill="#9C9FA3"/>'},
+  {n:'Twist-tie bundle',vb:[70,40],w:60,g:'<path d="M4 10c20 -6 40 8 62 2M4 20c22 6 40 -8 62 2M6 30c20 -6 40 8 60 0" stroke="#5B8F3E" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="28" y="6" width="10" height="28" rx="3" fill="#2B2B2B"/>'}]},
+ {name:'Matches & candles',color:'#D2553A',items:[
+  {n:'Matchbook',vb:[50,60],w:44,g:'<rect x="2" y="8" width="46" height="50" rx="3" fill="#D2553A"/><rect x="2" y="44" width="46" height="14" fill="#6B3A2A"/><rect x="10" y="16" width="30" height="20" rx="3" fill="#F4F1EA"/>'},
+  {n:'Grill lighter',vb:[170,40],w:150,g:'<rect x="0" y="8" width="70" height="26" rx="8" fill="#2F5DA8"/><rect x="40" y="30" width="16" height="8" rx="3" fill="#1E3F78"/><rect x="70" y="16" width="96" height="8" rx="4" fill="#B0B6BA"/>'},
+  {n:'Tea light',vb:[44,44],w:40,g:'<circle cx="22" cy="22" r="20" fill="#B9BEC2"/><circle cx="22" cy="22" r="16" fill="#F4F1EA"/><rect x="21" y="16" width="2" height="8" fill="#333"/>'}]},
+ {name:'Wraps & tape',color:'#5B8FD6',items:[
+  {n:'Clear tape',vb:[60,46],w:56,g:'<circle cx="26" cy="23" r="21" fill="#C9DDF0" opacity=".9"/><circle cx="26" cy="23" r="10" fill="#4F3121"/><path d="M40 8h18l-6 8H44z" fill="#5B8FD6"/>'},
+  {n:'Kitchen twine',vb:[50,50],w:46,g:'<circle cx="25" cy="25" r="22" fill="#D9B98A"/><path d="M8 18c10 4 24 4 34 0M6 26c12 4 26 4 38 0M9 34c10 3 22 3 32 0" stroke="#B08A58" stroke-width="2.5" fill="none"/>'},
+  {n:'Freezer labels',vb:[66,50],w:58,g:'<rect x="2" y="4" width="62" height="42" rx="4" fill="#F4F1EA"/><rect x="8" y="10" width="22" height="14" rx="3" fill="#5B8FD6"/><rect x="36" y="10" width="22" height="14" rx="3" fill="#5B8FD6"/><rect x="8" y="28" width="22" height="14" rx="3" fill="#5B8FD6"/>'}]},
+ {name:'Takeout kit',color:'#C58B4E',items:[
+  {n:'Chopsticks',vb:[170,24],w:150,g:'<path d="M0 4h168l-2 5H0z" fill="#D9B98A"/><path d="M0 14h168l-2 5H0z" fill="#C9A676"/><rect x="0" y="2" width="40" height="20" rx="2" fill="#D2553A"/>'},
+  {n:'Plastic fork',vb:[120,26],w:104,g:'<rect x="0" y="9" width="72" height="8" rx="4" fill="#F4F1EA"/><rect x="72" y="4" width="20" height="18" rx="5" fill="#F4F1EA"/><path d="M90 6h28M90 11h28M90 16h28M90 21h28" stroke="#F4F1EA" stroke-width="3" stroke-linecap="round"/>'},
+  {n:'Napkin stack',vb:[70,60],w:60,g:'<rect x="4" y="16" width="62" height="40" rx="3" fill="#E9E7E2"/><rect x="2" y="8" width="62" height="40" rx="3" fill="#F4F1EA"/><path d="M8 14l50 30" stroke="#D3D7DA" stroke-width="2"/>'}]},
+ {name:'Gadgets',color:'#6B8F4E',items:[
+  {n:'Veggie peeler',vb:[120,30],w:104,g:'<rect x="0" y="8" width="66" height="14" rx="7" fill="#6B8F4E"/><path d="M66 6h44a8 8 0 0 1 0 18H66z" fill="none" stroke="#B9BEC2" stroke-width="4"/><rect x="74" y="13" width="36" height="4" fill="#8C939A"/>'},
+  {n:'Pizza cutter',vb:[110,60],w:96,g:'<rect x="0" y="24" width="56" height="12" rx="6" fill="#D2553A"/><rect x="54" y="27" width="16" height="6" fill="#8C939A"/><circle cx="84" cy="30" r="24" fill="#D3D7DA"/><circle cx="84" cy="30" r="5" fill="#8C939A"/>'},
+  {n:'Meat thermometer',vb:[140,30],w:120,g:'<circle cx="16" cy="15" r="14" fill="#E9E7E2"/><circle cx="16" cy="15" r="10" fill="#F4F1EA"/><path d="M16 15l5 -6" stroke="#D2553A" stroke-width="2"/><rect x="28" y="13" width="110" height="4" rx="2" fill="#B0B6BA"/>'}]},
+ {name:'Toss it',junk:1,items:[
+  {n:'Dried tea bag',vb:[60,70],w:50,g:'<rect x="6" y="20" width="44" height="46" rx="6" fill="#8A6A44"/><path d="M28 20V6" stroke="#E9E7E2" stroke-width="1.5"/><rect x="20" y="0" width="16" height="10" rx="2" fill="#E0A030"/>'},
+  {n:'Bottle cap',vb:[36,36],w:32,g:'<circle cx="18" cy="18" r="16" fill="#D2553A"/><circle cx="18" cy="18" r="11" fill="#B04434"/><path d="M18 2v4M18 30v4M2 18h4M30 18h4M7 7l3 3M26 26l3 3M7 29l3 -3M26 10l3 -3" stroke="#D2553A" stroke-width="3"/>'},
+  {n:'Broken magnet',vb:[60,50],w:52,g:'<path d="M2 6h36l-6 12 8 6-10 20H2z" fill="#5B8FD6"/><circle cx="18" cy="22" r="8" fill="#E8B931"/><path d="M44 10h14v30H48l4-14z" fill="#5B8FD6"/>'},
+  {n:'Stale crackers',vb:[60,30],w:54,g:'<rect x="2" y="4" width="56" height="22" rx="4" fill="#D9B98A" opacity=".8"/><circle cx="14" cy="15" r="3" fill="#B08A58"/><circle cx="30" cy="15" r="3" fill="#B08A58"/><circle cx="46" cy="15" r="3" fill="#B08A58"/>'}]},
+ {name:'Mystery',myst:1,items:[
+  {n:'Unlabeled spice jar',vb:[40,70],w:36,g:'<rect x="4" y="16" width="32" height="52" rx="6" fill="#C9DDF0" opacity=".85"/><rect x="4" y="34" width="32" height="34" rx="6" fill="#B04434"/><rect x="2" y="4" width="36" height="14" rx="3" fill="#2B2B2B"/>'}]}
+]},
+{name:'Garage',sub:'the one on the workbench',comps:[
+ {name:'Fasteners',color:'#8C939A',items:[
+  {n:'Nails',vb:[80,40],w:70,g:'<rect x="4" y="8" width="64" height="4" rx="2" fill="#9C9FA3"/><rect x="0" y="5" width="6" height="10" rx="2" fill="#8C939A"/><rect x="10" y="26" width="64" height="4" rx="2" fill="#9C9FA3"/><rect x="6" y="23" width="6" height="10" rx="2" fill="#8C939A"/><path d="M68 8l8 2-8 2zM74 26l6 2-6 2z" fill="#9C9FA3"/>'},
+  {n:'Wing nut',vb:[60,36],w:50,g:'<path d="M4 6c10 0 16 8 18 18H4zM56 6c-10 0-16 8-18 18h18z" fill="#B9BEC2"/><circle cx="30" cy="24" r="11" fill="#9C9FA3"/><circle cx="30" cy="24" r="4" fill="#4F3121"/>'},
+  {n:'Washers',vb:[60,40],w:50,g:'<circle cx="20" cy="20" r="16" fill="#B9BEC2"/><circle cx="20" cy="20" r="6" fill="#4F3121"/><circle cx="42" cy="22" r="14" fill="#9C9FA3"/><circle cx="42" cy="22" r="5" fill="#4F3121"/>'}]},
+ {name:'Tape',color:'#9E9E9E',items:[
+  {n:'Duct tape',vb:[64,64],w:60,g:'<circle cx="32" cy="32" r="30" fill="#9EA3A7"/><circle cx="32" cy="32" r="16" fill="#D9B98A"/><circle cx="32" cy="32" r="12" fill="#4F3121"/>'},
+  {n:'Electrical tape',vb:[50,50],w:44,g:'<circle cx="25" cy="25" r="23" fill="#1F1F1F"/><circle cx="25" cy="25" r="12" fill="#E9E7E2"/><circle cx="25" cy="25" r="9" fill="#4F3121"/>'},
+  {n:'Painter’s tape',vb:[56,56],w:52,g:'<circle cx="28" cy="28" r="26" fill="#5B8FD6"/><circle cx="28" cy="28" r="14" fill="#D9B98A"/><circle cx="28" cy="28" r="10" fill="#4F3121"/>'}]},
+ {name:'Hand tools',color:'#E0A030',items:[
+  {n:'Tape measure',vb:[70,64],w:62,g:'<rect x="2" y="4" width="58" height="56" rx="12" fill="#E8B931"/><circle cx="30" cy="32" r="14" fill="#2B2B2B"/><rect x="56" y="48" width="12" height="8" fill="#B9BEC2"/>'},
+  {n:'Pliers',vb:[140,44],w:120,g:'<path d="M0 12l70 8M0 32l70 -8" stroke="#D2553A" stroke-width="10" stroke-linecap="round"/><circle cx="76" cy="22" r="8" fill="#8C939A"/><path d="M80 18l56 -2v4l-56 6zM80 26l56 2v-4" fill="#9C9FA3"/>'},
+  {n:'Utility knife',vb:[120,30],w:104,g:'<path d="M0 6h90l10 18H0z" fill="#E8B931"/><rect x="8" y="10" width="60" height="6" rx="3" fill="#2B2B2B"/><path d="M100 10h18l-10 14h-8z" fill="#D3D7DA"/>'}]},
+ {name:'Electrical',color:'#D2553A',items:[
+  {n:'Zip ties',vb:[150,30],w:130,g:'<rect x="0" y="4" width="140" height="6" rx="3" fill="#1F1F1F"/><rect x="0" y="18" width="140" height="6" rx="3" fill="#1F1F1F"/><rect x="136" y="0" width="12" height="28" rx="3" fill="#2B2B2B"/>'},
+  {n:'Wire nuts',vb:[60,40],w:52,g:'<path d="M4 34l8-30h12l8 30z" fill="#E8B931"/><path d="M30 34l8-26h12l8 26z" fill="#D2553A"/>'},
+  {n:'Car fuse',vb:[40,46],w:34,g:'<rect x="4" y="2" width="32" height="24" rx="4" fill="#5B8FD6" opacity=".9"/><rect x="8" y="26" width="8" height="18" fill="#B9BEC2"/><rect x="24" y="26" width="8" height="18" fill="#B9BEC2"/>'}]},
+ {name:'Paint',color:'#5B8FD6',items:[
+  {n:'Paintbrush',vb:[150,36],w:130,g:'<rect x="0" y="12" width="80" height="12" rx="6" fill="#7A4E33"/><rect x="80" y="8" width="20" height="20" fill="#B9BEC2"/><path d="M100 6h40l8 12-8 12h-40z" fill="#5B8FD6"/>'},
+  {n:'Paint stirrer',vb:[170,24],w:150,g:'<rect x="0" y="3" width="168" height="18" rx="9" fill="#D9B98A"/><path d="M120 3h48v18h-48z" fill="#6B8F4E" opacity=".85"/>'},
+  {n:'Color swatches',vb:[50,90],w:40,g:'<rect x="2" y="2" width="46" height="86" rx="4" fill="#F4F1EA"/><rect x="8" y="8" width="34" height="22" fill="#E58FA0"/><rect x="8" y="34" width="34" height="22" fill="#D2553A"/><rect x="8" y="60" width="34" height="22" fill="#8A2E25"/>'}]},
+ {name:'Car stuff',color:'#6B8F4E',items:[
+  {n:'Tire gauge',vb:[120,24],w:104,g:'<rect x="20" y="6" width="96" height="12" rx="6" fill="#B9BEC2"/><path d="M0 4h22v16H0z" fill="#8C939A"/><rect x="90" y="8" width="26" height="8" fill="#F4F1EA"/>'},
+  {n:'Air freshener',vb:[50,80],w:42,g:'<path d="M25 2v10" stroke="#F4F1EA" stroke-width="2"/><path d="M25 12l14 18h-6l12 16h-8l12 18H1l12-18H5l12-16h-6z" fill="#6B8F4E"/><rect x="21" y="64" width="8" height="12" fill="#6B8F4E"/>'},
+  {n:'Spare key fob',vb:[50,70],w:40,g:'<circle cx="25" cy="8" r="6" fill="none" stroke="#B9BEC2" stroke-width="3"/><rect x="6" y="14" width="38" height="54" rx="12" fill="#2B2B2B"/><circle cx="25" cy="32" r="6" fill="#5A5A5A"/><circle cx="25" cy="50" r="6" fill="#5A5A5A"/>'}]},
+ {name:'Toss it',junk:1,items:[
+  {n:'Rusty nail',vb:[80,20],w:70,g:'<rect x="6" y="8" width="66" height="4" rx="2" fill="#8A4A2A"/><rect x="2" y="4" width="6" height="12" rx="2" fill="#7A3E22"/><circle cx="30" cy="10" r="3" fill="#A65A30"/>'},
+  {n:'Empty caulk tube',vb:[130,30],w:110,g:'<rect x="0" y="5" width="96" height="20" rx="4" fill="#F4F1EA"/><rect x="20" y="5" width="40" height="20" fill="#5B8FD6"/><path d="M96 10l32 4v2l-32 4z" fill="#E9E7E2"/>'},
+  {n:'Oily rag',vb:[90,60],w:80,g:'<path d="M4 14c12-10 30 4 44-6s36 4 38 14-6 20 0 30-26 8-40 4-30 4-38-6 6-22-4-36z" fill="#C9A676"/><ellipse cx="40" cy="30" rx="16" ry="10" fill="#4F3A2A" opacity=".7"/>'},
+  {n:'Dead spark plug',vb:[90,30],w:80,g:'<rect x="0" y="10" width="20" height="10" fill="#9C9FA3"/><rect x="20" y="5" width="20" height="20" rx="2" fill="#5A5A5A"/><rect x="40" y="8" width="40" height="14" rx="5" fill="#E9E7E2"/><rect x="80" y="12" width="8" height="6" fill="#B9BEC2"/>'}]},
+ {name:'Mystery',myst:1,items:[
+  {n:'Mystery padlock',vb:[50,64],w:42,g:'<path d="M12 28V16a13 13 0 0 1 26 0v12" fill="none" stroke="#B9BEC2" stroke-width="6"/><rect x="4" y="26" width="42" height="36" rx="6" fill="#C99A2E"/><circle cx="25" cy="42" r="4" fill="#2B2B2B"/><rect x="23" y="44" width="4" height="10" fill="#2B2B2B"/>'}]}
+]},
+{name:'Bathroom',sub:'under the sink',comps:[
+ {name:'Hair',color:'#E58FA0',items:[
+  {n:'Bobby pins',vb:[80,30],w:70,g:'<path d="M2 8h70a4 4 0 0 1 0 8H8" fill="none" stroke="#2B2B2B" stroke-width="3"/><path d="M6 20h66a3 3 0 0 1 0 6H10" fill="none" stroke="#2B2B2B" stroke-width="3"/>'},
+  {n:'Hair tie',vb:[44,44],w:40,g:'<circle cx="22" cy="22" r="17" fill="none" stroke="#E58FA0" stroke-width="6"/><rect x="16" y="1" width="12" height="8" rx="3" fill="#C9708A"/>'},
+  {n:'Comb',vb:[130,30],w:110,g:'<rect x="0" y="0" width="128" height="10" rx="4" fill="#2B2B2B"/><path d="M6 10v18M14 10v18M22 10v18M30 10v18M38 10v18M46 10v18M54 10v18M62 10v18M70 10v18M78 10v18M86 10v18M94 10v18M102 10v18M110 10v18M118 10v18" stroke="#2B2B2B" stroke-width="3"/>'}]},
+ {name:'Dental',color:'#5B8FD6',items:[
+  {n:'Floss',vb:[50,50],w:42,g:'<rect x="4" y="4" width="42" height="42" rx="12" fill="#F4F1EA"/><rect x="4" y="4" width="42" height="16" rx="8" fill="#5B8FD6"/><circle cx="25" cy="32" r="6" fill="#D3D7DA"/>'},
+  {n:'Travel toothpaste',vb:[110,34],w:96,g:'<path d="M0 4h80l10 8v10l-10 8H0z" fill="#F4F1EA"/><rect x="0" y="4" width="10" height="26" fill="#D3D7DA"/><rect x="20" y="10" width="40" height="14" rx="3" fill="#D2553A"/><rect x="90" y="9" width="16" height="16" rx="3" fill="#5B8FD6"/>'},
+  {n:'Brush head',vb:[70,24],w:60,g:'<rect x="0" y="8" width="44" height="10" rx="5" fill="#F4F1EA"/><rect x="40" y="4" width="28" height="16" rx="6" fill="#F4F1EA"/><rect x="44" y="0" width="22" height="6" rx="2" fill="#5B8FD6"/>'}]},
+ {name:'First aid',color:'#D2553A',items:[
+  {n:'Bandages',vb:[90,30],w:80,g:'<rect x="0" y="4" width="88" height="22" rx="11" fill="#D9B98A"/><rect x="30" y="7" width="28" height="16" rx="3" fill="#C9A676"/><g fill="#B08A58"><circle cx="12" cy="11" r="1.5"/><circle cx="18" cy="19" r="1.5"/><circle cx="72" cy="11" r="1.5"/><circle cx="76" cy="19" r="1.5"/></g>'},
+  {n:'Tweezers',vb:[100,20],w:88,g:'<path d="M0 10l96 -8M0 10l96 8" stroke="#B9BEC2" stroke-width="5" stroke-linecap="round"/><rect x="0" y="6" width="14" height="8" rx="3" fill="#9C9FA3"/>'},
+  {n:'Antiseptic wipe',vb:[60,50],w:52,g:'<rect x="2" y="4" width="56" height="42" rx="3" fill="#F4F1EA"/><path d="M2 4l4 4M58 4l-4 4" stroke="#D3D7DA" stroke-width="2"/><path d="M24 16h12v8h8v12h-8v-4" fill="#D2553A"/><path d="M24 16h12v20H24z" fill="#D2553A"/><path d="M16 22h28v8H16z" fill="#D2553A"/>'}]},
+ {name:'Nails',color:'#B48CD6',items:[
+  {n:'Nail clipper',vb:[90,30],w:76,g:'<rect x="0" y="4" width="70" height="10" rx="5" fill="#B9BEC2"/><rect x="0" y="16" width="70" height="10" rx="5" fill="#9C9FA3"/><rect x="60" y="2" width="28" height="8" rx="4" fill="#D3D7DA" transform="rotate(-10 60 6)"/>'},
+  {n:'Emery board',vb:[150,20],w:130,g:'<rect x="0" y="2" width="148" height="16" rx="8" fill="#B48CD6"/><rect x="74" y="2" width="74" height="16" rx="8" fill="#E9E7E2"/>'},
+  {n:'Nail polish',vb:[40,70],w:34,g:'<rect x="12" y="0" width="16" height="26" rx="3" fill="#1F1F1F"/><rect x="4" y="24" width="32" height="44" rx="9" fill="#C9506A"/><rect x="10" y="32" width="6" height="26" rx="3" fill="#E58FA0" opacity=".7"/>'}]},
+ {name:'Hotel samples',color:'#6B8F4E',items:[
+  {n:'Hotel soap',vb:[60,40],w:52,g:'<rect x="2" y="4" width="56" height="32" rx="14" fill="#F4F1EA"/><rect x="2" y="14" width="56" height="12" fill="#6B8F4E"/>'},
+  {n:'Shampoo bottle',vb:[36,80],w:30,g:'<rect x="12" y="0" width="12" height="12" rx="2" fill="#E9E7E2"/><rect x="2" y="10" width="32" height="68" rx="10" fill="#6B8F4E"/><rect x="8" y="34" width="20" height="24" rx="3" fill="#F4F1EA"/>'},
+  {n:'Lotion packet',vb:[50,60],w:42,g:'<rect x="2" y="2" width="46" height="56" rx="4" fill="#E9C9A0"/><path d="M2 2h46v8H2zM2 50h46v8H2z" fill="#D9B98A"/><circle cx="25" cy="30" r="10" fill="#F4F1EA"/>'}]},
+ {name:'Shave',color:'#8C939A',items:[
+  {n:'Razor',vb:[140,40],w:120,g:'<rect x="0" y="16" width="104" height="10" rx="5" fill="#5B8FD6"/><rect x="104" y="4" width="16" height="32" rx="3" fill="#2B2B2B"/><rect x="118" y="8" width="6" height="24" fill="#D3D7DA"/>'},
+  {n:'Spare cartridge',vb:[50,40],w:40,g:'<rect x="4" y="8" width="42" height="24" rx="4" fill="#2B2B2B"/><path d="M8 14h34M8 20h34M8 26h34" stroke="#D3D7DA" stroke-width="2"/>'},
+  {n:'Cotton swabs',vb:[100,30],w:86,g:'<rect x="8" y="6" width="84" height="4" fill="#F4F1EA"/><ellipse cx="8" cy="8" rx="8" ry="6" fill="#F4F1EA"/><ellipse cx="92" cy="8" rx="8" ry="6" fill="#F4F1EA"/><rect x="8" y="20" width="84" height="4" fill="#E9E7E2"/><ellipse cx="8" cy="22" rx="8" ry="6" fill="#E9E7E2"/><ellipse cx="92" cy="22" rx="8" ry="6" fill="#E9E7E2"/>'}]},
+ {name:'Toss it',junk:1,items:[
+  {n:'Empty floss case',vb:[60,56],w:50,g:'<path d="M4 22h40l-3 28c0 2-2 4-4 4H11c-2 0-4-2-4-4z" fill="#C9CDD0"/><path d="M14 30l6 8-4 10M34 28l-4 12" stroke="#9C9FA3" stroke-width="2" fill="none"/><path d="M2 20L40 2l14 10-8 6z" fill="#8C939A"/><circle cx="24" cy="36" r="5" fill="none" stroke="#9C9FA3" stroke-width="2" stroke-dasharray="3 3"/>'},
+  {n:'Dried mascara',vb:[110,24],w:96,g:'<rect x="0" y="2" width="50" height="20" rx="6" fill="#1F1F1F"/><rect x="50" y="4" width="56" height="16" rx="6" fill="#C9506A" opacity=".7"/>'},
+  {n:'Squeezed-out tube',vb:[110,34],w:90,g:'<path d="M0 12h70l10 2v6l-10 2H0z" fill="#D3D7DA"/><rect x="0" y="10" width="10" height="14" fill="#B9BEC2"/><rect x="80" y="11" width="12" height="12" rx="3" fill="#D2553A"/>'},
+  {n:'Gross old comb',vb:[100,40],w:86,g:'<path d="M0 2h60l-6 9H0z" fill="#B07A3A"/><path d="M66 3h32v8H62z" fill="#B07A3A"/><path d="M6 11v14M22 11v8M30 11v14M46 11v6M70 11v14M86 11v10" stroke="#B07A3A" stroke-width="3"/><path d="M2 20c10-10 20 12 32 0s16 14 28 2 14 10 24 0 8 10 12 4" stroke="#3A2A20" stroke-width="3" fill="none"/><path d="M10 30c8-6 16 6 26 0s10 8 22 2" stroke="#3A2A20" stroke-width="2" fill="none"/><circle cx="50" cy="24" r="7" fill="#3A2A20" opacity=".85"/>'}]},
+ {name:'Mystery',myst:1,items:[
+  {n:'Unlabeled cream tube',vb:[100,34],w:86,g:'<path d="M0 4h74l10 8v10l-10 8H0z" fill="#E9E7E2"/><rect x="0" y="4" width="10" height="26" fill="#D3D7DA"/><rect x="84" y="9" width="14" height="16" rx="3" fill="#F4F1EA"/><text x="38" y="23" font-size="14" font-weight="700" fill="#A9B8BB" text-anchor="middle" font-family="Inter,sans-serif">?</text>'}]}
+]}
+];
+const root=document.getElementById('rooms');
+root.innerHTML=ROOMS.map(r=>`<section class="room"><h2>${r.name}<small>${r.sub}</small></h2><div class="drawer"><div class="floor">${
+ r.comps.map(c=>`<div class="comp ${c.junk?'junk':''} ${c.myst?'myst':''}"><div class="hd">${c.color?`<i style="background:${c.color}"></i>`:''}${c.name}</div><div class="items">${
+  c.items.map(i=>`<div class="it"><svg viewBox="0 0 ${i.vb[0]} ${i.vb[1]}" width="${i.w}" height="${Math.round(i.w*i.vb[1]/i.vb[0])}" aria-hidden="true">${i.g}</svg><span>${i.n}</span></div>`).join('')
+ }</div></div>`).join('')
+}</div></div></section>`).join('');
+</script>
+</body>
+</html>
