@@ -1,6 +1,6 @@
 # Junk Drawer
 
-A web game about tidying up a junk drawer: sort the batteries, toss the soy sauce, and decide what's worth keeping before the drawer won't close.
+A Pocket Lint Games web game about tidying up a junk drawer: sort the batteries, toss the soy sauce, and decide what's worth keeping before the drawer won't close.
 
 ## Run it
 
@@ -45,3 +45,7 @@ npx serve .
 ## Design mockup
 
 https://claude.ai/artifact/CCFnuuCq1fB6tDr49mzzGR
+
+## Studio branding: Pocket Lint Games
+
+Same rules as Crossings: a "pocket lint PRESENTS" splash once per browser session (the puff dots the i), a "Made by" card in How to play (big puff, normal i), a "pocket lint games" credit on copied results, and a tab icon. Branding stays off the gameplay screens.
